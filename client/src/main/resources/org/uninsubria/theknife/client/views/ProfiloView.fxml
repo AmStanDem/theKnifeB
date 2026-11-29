@@ -80,13 +80,16 @@
                         </HBox>
 
                         <!-- DOMICILIO -->
-                        <HBox alignment="CENTER_LEFT"
+                        <HBox alignment="TOP_LEFT"
                               spacing="10.0">
                             <Label text="Domicilio:"
                                    styleClass="profile-label" />
                             <Label fx:id="lblDomicilio"
                                    text="-"
-                                   styleClass="profile-value" />
+                                   maxWidth="Infinity"
+                                   styleClass="profile-value"
+                                   wrapText="true"
+                                   HBox.hgrow="ALWAYS" />
                         </HBox>
 
                         <!-- RUOLO -->
