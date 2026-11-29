@@ -52,11 +52,6 @@
     -fx-border-width: 0;
 }
 
-.root .location-container:focused-within {
-    -fx-border-color: #3E9330;
-    -fx-border-width: 2px;
-}
-
 /* ===================== BOTTONI GLOBALI ===================== */
 .button {
     -fx-pref-height: 44px;
@@ -71,9 +66,9 @@
 .button-primary {
     -fx-background-color: -fx-primary-green;
     -fx-text-fill: white;
-    -fx-background-insets: 0;         /* Rimuove i layer multipli/bordi bianchi */
-    -fx-faint-focus-color: transparent; /* Rimuove l'alone di focus sfocato */
-    -fx-focus-color: transparent;       /* Rimuove il bordo di focus */
+    -fx-background-insets: 0;            /* Rimuove i layer multipli/bordi bianchi */
+    -fx-faint-focus-color: transparent;  /* Rimuove l'alone di focus sfocato */
+    -fx-focus-color: transparent;        /* Rimuove il bordo di focus */
 }
 
 .button-primary:hover {
@@ -88,7 +83,7 @@
     -fx-background-radius: 8px;
     -fx-text-fill: -fx-text-dark;
     -fx-font-weight: 600;
-    -fx-background-insets: 0;         /* Rimuove i layer multipli/bordi bianchi */
+    -fx-background-insets: 0;            /* Rimuove i layer multipli/bordi bianchi */
     -fx-faint-focus-color: transparent;
     -fx-focus-color: transparent;
 }

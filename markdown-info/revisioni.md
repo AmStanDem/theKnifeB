@@ -22,7 +22,7 @@ La ricerca paginata è costruita da `ListaRistorantiController.caricaPagina`, `e
 
 La località è obbligatoria nell'interfaccia di ricerca analizzata, che usa coordinate e raggio. Il DTO `RicercaRistorantiPaginaDTO`, da solo, non garantisce tale obbligatorietà. È opportuno verificare che la validazione sia anche nel livello server e che copra ogni percorso di ricerca, non soltanto la schermata principale.
 
-**Riferimenti:** `client/src/main/java/org/uninsubria/theknife/client/controller/ListaRistorantiController.java`; `client/src/main/java/org/uninsubria/theknife/client/controller/RicercaAvanzataController.java`; `common/src/main/java/org/uninsubria/theknife/common/dto/RicercaRistorantiPaginaDTO.java`; `server/src/main/java/org/uninsubria/theknife/server/dao/RistoranteDAO.java`.
+**Riferimenti:** `../client/src/main/java/org/uninsubria/theknife/client/controller/ListaRistorantiController.java`; `../client/src/main/java/org/uninsubria/theknife/client/controller/RicercaAvanzataController.java`; `../common/src/main/java/org/uninsubria/theknife/common/dto/RicercaRistorantiPaginaDTO.java`; `../server/src/main/java/org/uninsubria/theknife/server/dao/RistoranteDAO.java`.
 
 **Prompt per l'IA**
 
@@ -34,7 +34,7 @@ La località è obbligatoria nell'interfaccia di ricerca analizzata, che usa coo
 
 `AreaRistoranteController.aggiornaDettaglioRistorante` e `mostraDatiRistorante` recuperano e mostrano i dettagli tramite il servizio `RistoranteService.ottieniDettaglio` e il DAO `RistoranteDAO.trovaPerId`. Il dettaglio include le caratteristiche del ristorante e i dati di contatto disponibili.
 
-**Riferimenti:** `client/src/main/java/org/uninsubria/theknife/client/controller/AreaRistoranteController.java`; `server/src/main/java/org/uninsubria/theknife/server/service/RistoranteService.java`; `server/src/main/java/org/uninsubria/theknife/server/dao/RistoranteDAO.java`.
+**Riferimenti:** `../client/src/main/java/org/uninsubria/theknife/client/controller/AreaRistoranteController.java`; `../server/src/main/java/org/uninsubria/theknife/server/service/RistoranteService.java`; `../server/src/main/java/org/uninsubria/theknife/server/dao/RistoranteDAO.java`.
 
 **Prompt per l'IA**
 
@@ -46,7 +46,7 @@ La località è obbligatoria nell'interfaccia di ricerca analizzata, che usa coo
 
 `RecensioneDAO.trovaPerRistorante` recupera le recensioni di un ristorante. `AreaRistoranteController` le mostra e calcola media e distribuzione delle stelle. La media visualizzata è convertita in scala `/10`, mentre il voto delle recensioni è su 5. Il contatore mostrato nella lista filtrata può contare solo le recensioni visibili dopo il filtro, e non equivale necessariamente al totale richiesto.
 
-**Riferimenti:** `server/src/main/java/org/uninsubria/theknife/server/dao/RecensioneDAO.java`; `client/src/main/java/org/uninsubria/theknife/client/controller/AreaRistoranteController.java`.
+**Riferimenti:** `../server/src/main/java/org/uninsubria/theknife/server/dao/RecensioneDAO.java`; `../client/src/main/java/org/uninsubria/theknife/client/controller/AreaRistoranteController.java`.
 
 **Prompt per l'IA**
 
@@ -64,7 +64,7 @@ La località è obbligatoria nell'interfaccia di ricerca analizzata, che usa coo
 
 La UI controlla la complessità della password, ma il servizio server richiede soltanto che non sia vuota. Poiché il ruolo gestore può essere accettato dal percorso chiamato `registraCliente`, va controllato che la politica di registrazione dei gestori coincida con la consegna.
 
-**Riferimenti:** `client/src/main/java/org/uninsubria/theknife/client/controller/SignUpController.java`; `server/src/main/java/org/uninsubria/theknife/server/service/UtenteService.java`; `server/src/main/java/org/uninsubria/theknife/server/dao/UtenteDAO.java`.
+**Riferimenti:** `client/src/main/java/org/uninsubria/theknife/client/controller/SignUpController.java`; `../server/src/main/java/org/uninsubria/theknife/server/service/UtenteService.java`; `../server/src/main/java/org/uninsubria/theknife/server/dao/UtenteDAO.java`.
 
 **Prompt per l'IA**
 
@@ -76,7 +76,7 @@ La UI controlla la complessità della password, ma il servizio server richiede s
 
 `LoginController.onAccedi` invoca l'autenticazione server; `UtenteService.autentica` verifica la password BCrypt e restituisce i dati utente senza esporre l'hash. Cliente e gestore usano il medesimo flusso e vengono distinti tramite il ruolo. Il pulsante della vista di login è collegato a `onAccedi`.
 
-**Riferimenti:** `client/src/main/java/org/uninsubria/theknife/client/controller/LoginController.java`; `client/src/main/resources/org/uninsubria/theknife/client/views/LoginView.fxml`; `server/src/main/java/org/uninsubria/theknife/server/service/UtenteService.java`.
+**Riferimenti:** `client/src/main/java/org/uninsubria/theknife/client/controller/LoginController.java`; `client/src/main/resources/org/uninsubria/theknife/client/views/LoginView.fxml`; `../server/src/main/java/org/uninsubria/theknife/server/service/UtenteService.java`.
 
 **Prompt per l'IA**
 
@@ -94,7 +94,7 @@ Le operazioni server sono gestite da `PreferitiService` e `PreferitiDAO`. `Prefe
 
 La vecchia vista `listaPreferiti.fxml` e il controller `ListaPreferitiController`, che usavano dati di test, sono stati rimossi. La lista effettiva dei preferiti è gestita da `Preferiti.fxml` e `PreferitiController`.
 
-**Riferimenti:** `server/src/main/java/org/uninsubria/theknife/server/service/PreferitiService.java`; `server/src/main/java/org/uninsubria/theknife/server/dao/PreferitiDAO.java`; `client/src/main/java/org/uninsubria/theknife/client/controller/PreferitiController.java`; `client/src/main/resources/org/uninsubria/theknife/client/views/Preferiti.fxml`.
+**Riferimenti:** `../server/src/main/java/org/uninsubria/theknife/server/service/PreferitiService.java`; `../server/src/main/java/org/uninsubria/theknife/server/dao/PreferitiDAO.java`; `../client/src/main/java/org/uninsubria/theknife/client/controller/PreferitiController.java`; `../client/src/main/resources/org/uninsubria/theknife/client/views/Preferiti.fxml`.
 
 **Prompt per l'IA**
 
@@ -106,7 +106,7 @@ La vecchia vista `listaPreferiti.fxml` e il controller `ListaPreferitiController
 
 `ScriviRecensioneController.onInviaRecensioneClick` invia testo e voto a `RecensioneService` e `RecensioneDAO`. Il servizio valida voti compresi tra 1 e 5, ammettendo anche mezze stelle.
 
-**Riferimenti:** `client/src/main/java/org/uninsubria/theknife/client/controller/ScriviRecensioneController.java`; `server/src/main/java/org/uninsubria/theknife/server/service/RecensioneService.java`; `server/src/main/java/org/uninsubria/theknife/server/dao/RecensioneDAO.java`; migrazione `V3__support_half_star_reviews.sql`.
+**Riferimenti:** `../client/src/main/java/org/uninsubria/theknife/client/controller/ScriviRecensioneController.java`; `../server/src/main/java/org/uninsubria/theknife/server/service/RecensioneService.java`; `../server/src/main/java/org/uninsubria/theknife/server/dao/RecensioneDAO.java`; migrazione `V3__support_half_star_reviews.sql`.
 
 **Prompt per l'IA**
 
@@ -118,7 +118,7 @@ La vecchia vista `listaPreferiti.fxml` e il controller `ListaPreferitiController
 
 Le operazioni sono implementate in `RecensioneService` e `RecensioneDAO`; modifica ed eliminazione sono vincolate all'autore della recensione. L'interfaccia di scrittura/modifica è gestita dal flusso di `ScriviRecensioneController`.
 
-**Riferimenti:** `server/src/main/java/org/uninsubria/theknife/server/service/RecensioneService.java`; `server/src/main/java/org/uninsubria/theknife/server/dao/RecensioneDAO.java`; `client/src/main/java/org/uninsubria/theknife/client/controller/ScriviRecensioneController.java`.
+**Riferimenti:** `../server/src/main/java/org/uninsubria/theknife/server/service/RecensioneService.java`; `../server/src/main/java/org/uninsubria/theknife/server/dao/RecensioneDAO.java`; `../client/src/main/java/org/uninsubria/theknife/client/controller/ScriviRecensioneController.java`.
 
 **Prompt per l'IA**
 
@@ -134,7 +134,7 @@ Le operazioni sono implementate in `RecensioneService` e `RecensioneDAO`; modifi
 
 `AggiungiRistoranteController.onSalvaClick` e `salvaRistorante` raccolgono e validano i dati; il flusso chiama `RistoranteService.aggiungiRistorante` e `RistoranteDAO.inserisciRistorante`. L'inserimento include le caratteristiche e le associazioni alle cucine e verifica il ruolo del gestore.
 
-**Riferimenti:** `client/src/main/java/org/uninsubria/theknife/client/controller/AggiungiRistoranteController.java`; `server/src/main/java/org/uninsubria/theknife/server/service/RistoranteService.java`; `server/src/main/java/org/uninsubria/theknife/server/dao/RistoranteDAO.java`.
+**Riferimenti:** `client/src/main/java/org/uninsubria/theknife/client/controller/AggiungiRistoranteController.java`; `../server/src/main/java/org/uninsubria/theknife/server/service/RistoranteService.java`; `../server/src/main/java/org/uninsubria/theknife/server/dao/RistoranteDAO.java`.
 
 **Prompt per l'IA**
 
@@ -146,7 +146,7 @@ Le operazioni sono implementate in `RecensioneService` e `RecensioneDAO`; modifi
 
 `ListaRistorantiGestoreController` mostra la lista dei ristoranti del gestore tramite `getRistorantiGestore`/`trovaPerGestore` e il numero di ristoranti. Non risulta un riepilogo aggregato del gestore con media delle stelle e numero totale di recensioni ricevute.
 
-**Riferimenti:** `client/src/main/java/org/uninsubria/theknife/client/controller/ListaRistorantiGestoreController.java`; `common/src/main/java/org/uninsubria/theknife/common/rmi/ITheKnifeServer.java`; servizio e DAO dei ristoranti.
+**Riferimenti:** `client/src/main/java/org/uninsubria/theknife/client/controller/ListaRistorantiGestoreController.java`; `../common/src/main/java/org/uninsubria/theknife/common/rmi/ITheKnifeServer.java`; servizio e DAO dei ristoranti.
 
 **Prompt per l'IA**
 
@@ -158,7 +158,7 @@ Le operazioni sono implementate in `RecensioneService` e `RecensioneDAO`; modifi
 
 Il gestore può consultare le recensioni entrando nel dettaglio dei singoli ristoranti. Non è stato individuato un endpoint o una vista dedicata che elenchi insieme le recensioni dei propri ristoranti.
 
-**Riferimenti:** `client/src/main/java/org/uninsubria/theknife/client/controller/AreaRistoranteController.java`; `server/src/main/java/org/uninsubria/theknife/server/dao/RecensioneDAO.java`; `ListaRistorantiGestoreController.java`.
+**Riferimenti:** `../client/src/main/java/org/uninsubria/theknife/client/controller/AreaRistoranteController.java`; `../server/src/main/java/org/uninsubria/theknife/server/dao/RecensioneDAO.java`; `ListaRistorantiGestoreController.java`.
 
 **Prompt per l'IA**
 
@@ -170,7 +170,7 @@ Il gestore può consultare le recensioni entrando nel dettaglio dei singoli rist
 
 `RecensioneService.aggiungiRisposta` delega al DAO una risposta del gestore proprietario. La query verifica la proprietà e impedisce una seconda risposta; inoltre `Risposte_Recensioni.id_recensione` è chiave primaria nel database.
 
-**Riferimenti:** `server/src/main/java/org/uninsubria/theknife/server/service/RecensioneService.java`; `server/src/main/java/org/uninsubria/theknife/server/dao/RecensioneDAO.java`; migrazione `V1__createSchema__schema iniziale.sql`.
+**Riferimenti:** `../server/src/main/java/org/uninsubria/theknife/server/service/RecensioneService.java`; `../server/src/main/java/org/uninsubria/theknife/server/dao/RecensioneDAO.java`; migrazione `V1__createSchema__schema iniziale.sql`.
 
 **Prompt per l'IA**
 
@@ -188,7 +188,7 @@ Il client comunica con il contratto RMI `ITheKnifeServer` nel modulo `common`; `
 
 Il modulo nel repository si chiama `server`, non `serverTK`. Non risulta configurato un pool di thread RMI personalizzato: la concorrenza è affidata a RMI e il pool JDBC gestisce le connessioni al database.
 
-**Riferimenti:** `common/src/main/java/org/uninsubria/theknife/common/rmi/ITheKnifeServer.java`; `server/src/main/java/org/uninsubria/theknife/server/rmi/TheKnifeServerImpl.java`; `server/src/main/java/org/uninsubria/theknife/server/MainServer.java`; `server/src/test/java/org/uninsubria/theknife/server/RmiConcurrencyHarness.java`; `server/src/main/java/org/uninsubria/theknife/server/config/DatabaseConfig.java`.
+**Riferimenti:** `../common/src/main/java/org/uninsubria/theknife/common/rmi/ITheKnifeServer.java`; `../server/src/main/java/org/uninsubria/theknife/server/rmi/TheKnifeServerImpl.java`; `../server/src/main/java/org/uninsubria/theknife/server/MainServer.java`; `../server/src/test/java/org/uninsubria/theknife/server/RmiConcurrencyHarness.java`; `../server/src/main/java/org/uninsubria/theknife/server/config/DatabaseConfig.java`.
 
 **Prompt per l'IA**
 
@@ -198,9 +198,9 @@ Il modulo nel repository si chiama `server`, non `serverTK`. Non risulta configu
 
 **Stato: presente.**
 
-`DatabaseConfig` configura connessione JDBC, Hikari e Flyway; `compose.yaml` avvia PostgreSQL/PostGIS. La migrazione iniziale crea `Utenti`, `RistorantiTheKnife`, `Recensioni`, `Risposte_Recensioni`, `Preferiti` e le tabelle di supporto alle tipologie di cucina. Migrazioni successive aggiungono campi e vincoli: per verificare lo schema corrente occorre considerare l'intera sequenza, non soltanto V1.
+`DatabaseConfig` configura connessione JDBC, Hikari e Flyway; `../compose.yaml` avvia PostgreSQL/PostGIS. La migrazione iniziale crea `Utenti`, `RistorantiTheKnife`, `Recensioni`, `Risposte_Recensioni`, `Preferiti` e le tabelle di supporto alle tipologie di cucina. Migrazioni successive aggiungono campi e vincoli: per verificare lo schema corrente occorre considerare l'intera sequenza, non soltanto V1.
 
-**Riferimenti:** `server/src/main/java/org/uninsubria/theknife/server/config/DatabaseConfig.java`; `server/src/main/resources/db/migration/`; `compose.yaml`.
+**Riferimenti:** `../server/src/main/java/org/uninsubria/theknife/server/config/DatabaseConfig.java`; `../server/src/main/resources/db/migration`; `../compose.yaml`.
 
 **Prompt per l'IA**
 
