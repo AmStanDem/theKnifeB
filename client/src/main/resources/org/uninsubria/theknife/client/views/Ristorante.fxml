@@ -101,11 +101,12 @@
                   </HBox>
 
                      <!-- INDIRIZZO -->
-                  <HBox alignment="CENTER_LEFT" spacing="10.0">
-                      <Label styleClass="profile-label" text="Indirizzo:" />
+                   <HBox alignment="TOP_LEFT" spacing="10.0">
+                       <Label styleClass="profile-label" text="Indirizzo:" />
 
-                         <Label fx:id="lblIndirizzo" styleClass="profile-value"  />
-                  </HBox>
+                          <Label fx:id="lblIndirizzo" maxWidth="Infinity" styleClass="profile-value"
+                                 wrapText="true" HBox.hgrow="ALWAYS" />
+                   </HBox>
 
                   <VBox spacing="6.0">
                       <Label styleClass="profile-label" text="Descrizione:" />
