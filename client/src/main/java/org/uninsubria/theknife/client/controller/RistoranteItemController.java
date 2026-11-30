@@ -13,6 +13,8 @@ import org.uninsubria.theknife.client.util.CuisineTags;
 import org.uninsubria.theknife.client.util.RistoranteSelezionato;
 import org.uninsubria.theknife.client.util.SceneManager;
 import org.uninsubria.theknife.common.dto.RistoranteDTO;
+import org.uninsubria.theknife.common.util.FasciaPrezzo;
+import org.uninsubria.theknife.common.util.FasciaPrezzo.ConfiniPrezzo;
 
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -21,9 +23,8 @@ import java.util.function.Consumer;
  * Controller JavaFX della scheda che rappresenta un ristorante in una lista.
  * <p>
  * Visualizza i dati essenziali del ristorante, inclusi nome, indirizzo,
- * valutazione, cucina, prezzo medio e servizi disponibili. Espone callback
- * configurabili per le azioni di apertura dei dettagli, modifica e rimozione
- * dai preferiti.
+ * valutazione, cucina, prezzo (fascia simbolica + intervallo reale) e
+ * servizi disponibili.
  * </p>
  */
 public class RistoranteItemController {
@@ -69,8 +70,6 @@ public class RistoranteItemController {
 
     /**
      * Imposta l'azione da eseguire quando viene richiesto di aprire i dettagli.
-     *
-     * @param onDettagliAction callback invocata con il ristorante selezionato
      */
     public void setOnDettagliAction(Consumer<RistoranteDTO> onDettagliAction) {
         this.onDettagliAction = onDettagliAction;
@@ -78,9 +77,6 @@ public class RistoranteItemController {
 
     /**
      * Imposta l'azione di modifica e aggiorna la visibilità del relativo pulsante.
-     *
-     * @param onModificaAction callback che riceve l'evento e il ristorante;
-     *                         se {@code null}, il pulsante viene nascosto
      */
     public void setOnModificaAction(BiConsumer<ActionEvent, RistoranteDTO> onModificaAction) {
         this.onModificaAction = onModificaAction;
@@ -89,11 +85,7 @@ public class RistoranteItemController {
     }
 
     /**
-     * Imposta l'azione di rimozione dai preferiti e aggiorna la visibilità
-     * del relativo pulsante.
-     *
-     * @param onRemoveFavoriteAction callback invocata con il ristorante da rimuovere;
-     *                               se {@code null}, il pulsante viene nascosto
+     * Imposta l'azione di rimozione dai preferiti.
      */
     public void setOnRemoveFavoriteAction(Consumer<RistoranteDTO> onRemoveFavoriteAction) {
         this.onRemoveFavoriteAction = onRemoveFavoriteAction;
@@ -101,15 +93,6 @@ public class RistoranteItemController {
         removeButton.setManaged(onRemoveFavoriteAction != null);
     }
 
-    /**
-     * Gestisce il click sul pulsante dei dettagli.
-     * <p>
-     * Memorizza il ristorante selezionato e invoca l'eventuale callback
-     * configurata.
-     * </p>
-     *
-     * @param actionEvent evento JavaFX usato per cambiare scena
-     */
     @FXML
     private void dettagliCliccato(ActionEvent actionEvent) {
         if (ristorante == null) {
@@ -122,11 +105,6 @@ public class RistoranteItemController {
         SceneManager.cambiaScena(actionEvent, "/org/uninsubria/theknife/client/views/Ristorante.fxml");
     }
 
-    /**
-     * Gestisce il click sul pulsante di modifica.
-     *
-     * @param actionEvent evento generato dal click sul pulsante
-     */
     @FXML
     private void modificaCliccata(ActionEvent actionEvent) {
         if (ristorante != null && onModificaAction != null) {
@@ -134,9 +112,6 @@ public class RistoranteItemController {
         }
     }
 
-    /**
-     * Gestisce il click sul pulsante di rimozione dai preferiti.
-     */
     @FXML
     private void rimuoviCliccato() {
         if (onRemoveFavoriteAction != null && ristorante != null) {
@@ -144,23 +119,11 @@ public class RistoranteItemController {
         }
     }
 
-    /**
-     * Mostra o nasconde un tag relativo ai servizi del ristorante.
-     *
-     * @param tagLabel etichetta da aggiornare
-     * @param visibile {@code true} per mostrare il tag
-     */
     private void aggiornaTag(Label tagLabel, boolean visibile) {
         tagLabel.setVisible(visibile);
         tagLabel.setManaged(visibile);
     }
 
-    /**
-     * Formatta la valutazione media del ristorante.
-     *
-     * @param mediaStelle valutazione media, oppure {@code null} se non disponibile
-     * @return valutazione con una cifra decimale o {@code "N/D"}
-     */
     private String formattaRating(Double mediaStelle) {
         if (mediaStelle == null) {
             return "N/D";
@@ -169,12 +132,20 @@ public class RistoranteItemController {
     }
 
     /**
-     * Formatta la fascia simbolica di prezzo.
-     *
-     * @param fasciaPrezzo fascia simbolica del ristorante
-     * @return testo descrittivo della fascia
+     * Formatta la fascia simbolica di prezzo con l'intervallo reale corrispondente.
      */
     private String formattaMeta(String fasciaPrezzo) {
-        return "Fascia prezzo " + (fasciaPrezzo == null ? "n.d." : fasciaPrezzo);
+        if (fasciaPrezzo == null || fasciaPrezzo.isBlank()) {
+            return "Prezzo n.d.";
+        }
+        int livello = FasciaPrezzo.livello(fasciaPrezzo);
+        if (livello == 0) {
+            return "Prezzo n.d.";
+        }
+        String simbolo = fasciaPrezzo.substring(0,
+                fasciaPrezzo.offsetByCodePoints(0, 1));
+        ConfiniPrezzo confini = FasciaPrezzo.confiniPerSimbolo(simbolo);
+        double[] intv = confini.intervallo(livello);
+        return fasciaPrezzo + "  ·  " + FasciaPrezzo.formattaIntervallo(intv[0], intv[1], simbolo);
     }
 }

@@ -304,9 +304,7 @@ public class AreaRistoranteController {
 
         lblCitta.setText(ristorante.citta());
         lblNazione.setText(ristorante.nazione());
-        lblFasciaPrezzo.setText(
-                ristorante.fasciaPrezzo() != null ? ristorante.fasciaPrezzo() : "N/D"
-        );
+        lblFasciaPrezzo.setText(formattaPrezzoRistorante(ristorante));
 
         lblDelivery.setText(
                 Boolean.TRUE.equals(ristorante.consegna()) ? "Sì" : "No"
@@ -627,6 +625,27 @@ public class AreaRistoranteController {
     /**
      * Verifica lo stato del ristorante nei preferiti dell'utente cliente.
      */
+    /**
+     * Formatta la fascia di prezzo per la visualizzazione, con intervallo reale.
+     */
+    private static String formattaPrezzoRistorante(RistoranteDTO ristorante) {
+        if (ristorante == null || ristorante.fasciaPrezzo() == null
+                || ristorante.fasciaPrezzo().isBlank()) {
+            return "N/D";
+        }
+        String fascia = ristorante.fasciaPrezzo();
+        int livello = org.uninsubria.theknife.common.util.FasciaPrezzo.livello(fascia);
+        if (livello == 0) return "N/D";
+
+        // Estrae il simbolo dal primo code point della fascia
+        String simbolo = fascia.substring(0, fascia.offsetByCodePoints(0, 1));
+        var confini = org.uninsubria.theknife.common.util.FasciaPrezzo.confiniPerSimbolo(simbolo);
+        double[] intv = confini.intervallo(livello);
+        String intervallo = org.uninsubria.theknife.common.util.FasciaPrezzo
+                .formattaIntervallo(intv[0], intv[1], simbolo);
+        return fascia + "  ·  " + intervallo;
+    }
+
     private void aggiornaStatoPreferito() {
         UtenteDTO utente = SessioneUtente.ottieniUtenteCorrente();
         boolean clienteLoggato = utente != null && SessioneUtente.eCliente();

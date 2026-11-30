@@ -17,6 +17,7 @@ import org.uninsubria.theknife.client.util.SceneManager;
 import org.uninsubria.theknife.client.util.components.CuisineSelector;
 import org.uninsubria.theknife.common.exceptions.SistemaIndisponibileException;
 import org.uninsubria.theknife.common.util.FasciaPrezzo;
+import org.uninsubria.theknife.common.util.FasciaPrezzo.ConfiniPrezzo;
 
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
@@ -26,16 +27,19 @@ import java.util.List;
  * Controller JavaFX della schermata di ricerca avanzata dei ristoranti.
  * <p>
  * Gestisce la selezione della località, delle tipologie di cucina, della
- * fascia di prezzo, della valutazione minima e dei servizi richiesti.
- * Dopo la validazione dei criteri avvia una ricerca e apre la lista dei
- * risultati.
+ * fascia di prezzo (simbolica e reale), della valutazione minima e dei
+ * servizi richiesti.
+ * I due cursori del prezzo sono accoppiati: lo slider simbolico (1-4 fasce)
+ * guida quello reale, e viceversa.
  * </p>
  */
 public class RicercaAvanzataController {
 
     private static final int FASCIA_MINIMA = 1;
     private static final int FASCIA_MASSIMA = 4;
-    private String simboloValuta = "¤";
+    private String simboloValuta = "€";
+    private ConfiniPrezzo confini = FasciaPrezzo.confiniPerSimbolo("€");
+    private boolean aggiornamentoInCorso;
 
     @FXML
     private LuogoInput txtLocalita;
@@ -44,10 +48,19 @@ public class RicercaAvanzataController {
     private RangeSlider rangeSliderPrezzo;
 
     @FXML
+    private RangeSlider rangeSliderPrezzoReale;
+
+    @FXML
     private Label lblFasciaPrezzoMin;
 
     @FXML
     private Label lblFasciaPrezzoMax;
+
+    @FXML
+    private Label lblPrezzoRealeMin;
+
+    @FXML
+    private Label lblPrezzoRealeMax;
 
     @FXML
     private CuisineSelector cuisineSelector;
@@ -66,11 +79,6 @@ public class RicercaAvanzataController {
 
     /**
      * Inizializza i controlli della ricerca avanzata.
-     * <p>
-     * Carica le tipologie di cucina, configura i campi e il cursore dei
-     * prezzi e mantiene sincronizzati i relativi valori. Aggiorna inoltre
-     * l'etichetta della valutazione minima.
-     * </p>
      */
     @FXML
     private void initialize() {
@@ -80,32 +88,111 @@ public class RicercaAvanzataController {
 
         caricaTipologieCucina();
 
-        rangeSliderPrezzo.lowValueProperty().addListener((observable, oldValue, newValue) -> {
+        // ── Slider simbolico (fasce 1-4) ──
+        rangeSliderPrezzo.lowValueProperty().addListener((obs, oldVal, newVal) -> {
+            if (aggiornamentoInCorso) return;
             double valore = Math.max(FASCIA_MINIMA,
-                    Math.min(Math.round(newValue.doubleValue()), rangeSliderPrezzo.getHighValue()));
-            if (valore != newValue.doubleValue()) {
+                    Math.min(Math.round(newVal.doubleValue()), rangeSliderPrezzo.getHighValue()));
+            if (valore != newVal.doubleValue()) {
                 rangeSliderPrezzo.setLowValue(valore);
                 return;
             }
-            aggiornaEtichetteFascia();
+            sincronizzaSuSliderReale();
         });
-        rangeSliderPrezzo.highValueProperty().addListener((observable, oldValue, newValue) -> {
+        rangeSliderPrezzo.highValueProperty().addListener((obs, oldVal, newVal) -> {
+            if (aggiornamentoInCorso) return;
             double valore = Math.min(FASCIA_MASSIMA,
-                    Math.max(Math.round(newValue.doubleValue()), rangeSliderPrezzo.getLowValue()));
-            if (valore != newValue.doubleValue()) {
+                    Math.max(Math.round(newVal.doubleValue()), rangeSliderPrezzo.getLowValue()));
+            if (valore != newVal.doubleValue()) {
                 rangeSliderPrezzo.setHighValue(valore);
                 return;
             }
-            aggiornaEtichetteFascia();
+            sincronizzaSuSliderReale();
         });
+
+        // ── Slider prezzo reale ──
+        rangeSliderPrezzoReale.lowValueProperty().addListener((obs, oldVal, newVal) -> {
+            if (aggiornamentoInCorso) return;
+            sincronizzaSuSliderSimbolico();
+        });
+        rangeSliderPrezzoReale.highValueProperty().addListener((obs, oldVal, newVal) -> {
+            if (aggiornamentoInCorso) return;
+            sincronizzaSuSliderSimbolico();
+        });
+
+        aggiornaRangeSliderReale();
         aggiornaEtichetteFascia();
         aggiornaEtichettaRating();
     }
 
+    // ──────────────────────────────────────────────
+    //  Accoppiamento tra i due slider
+    // ──────────────────────────────────────────────
+
+    /**
+     * Allinea lo slider reale ai valori dello slider simbolico.
+     */
+    private void sincronizzaSuSliderReale() {
+        if (aggiornamentoInCorso) return;
+        aggiornamentoInCorso = true;
+        try {
+            int livelloMin = (int) Math.round(rangeSliderPrezzo.getLowValue());
+            int livelloMax = (int) Math.round(rangeSliderPrezzo.getHighValue());
+            double[] intMin = confini.intervallo(livelloMin);
+            double[] intMax = confini.intervallo(livelloMax);
+            rangeSliderPrezzoReale.setLowValue(intMin[0]);
+            rangeSliderPrezzoReale.setHighValue(intMax[1]);
+            aggiornaEtichetteFascia();
+            aggiornaEtichettePrezzoReale();
+        } finally {
+            aggiornamentoInCorso = false;
+        }
+    }
+
+    /**
+     * Allinea lo slider simbolico al valore dello slider reale.
+     */
+    private void sincronizzaSuSliderSimbolico() {
+        if (aggiornamentoInCorso) return;
+        aggiornamentoInCorso = true;
+        try {
+            double prezzoMin = rangeSliderPrezzoReale.getLowValue();
+            double prezzoMax = rangeSliderPrezzoReale.getHighValue();
+            int livelloMin = confini.livelloDaPrezzo(prezzoMin);
+            int livelloMax = confini.livelloDaPrezzo(prezzoMax);
+            if (livelloMin > livelloMax) {
+                livelloMax = livelloMin;
+            }
+            rangeSliderPrezzo.setLowValue(livelloMin);
+            rangeSliderPrezzo.setHighValue(livelloMax);
+            aggiornaEtichetteFascia();
+            aggiornaEtichettePrezzoReale();
+        } finally {
+            aggiornamentoInCorso = false;
+        }
+    }
+
+    // ──────────────────────────────────────────────
+    //  Valuta e slider reale
+    // ──────────────────────────────────────────────
+
     private void aggiornaSimboloValuta(String codiceNazione) {
         simboloValuta = FasciaPrezzo.simboloValuta(codiceNazione);
+        confini = FasciaPrezzo.confiniPerSimbolo(simboloValuta);
+        aggiornaRangeSliderReale();
         aggiornaEtichetteFascia();
+        aggiornaEtichettePrezzoReale();
     }
+
+    private void aggiornaRangeSliderReale() {
+        rangeSliderPrezzoReale.setMin(0);
+        rangeSliderPrezzoReale.setMax(confini.massimo());
+        rangeSliderPrezzoReale.setBlockIncrement(Math.max(1, confini.massimo() / 40));
+    }
+
+    // ──────────────────────────────────────────────
+    //  Etichette
+    // ──────────────────────────────────────────────
 
     private void aggiornaEtichetteFascia() {
         int minimo = (int) Math.round(rangeSliderPrezzo.getLowValue());
@@ -114,26 +201,34 @@ public class RicercaAvanzataController {
         lblFasciaPrezzoMax.setText(FasciaPrezzo.simboli(simboloValuta, massimo));
     }
 
-    /**
-     * Recupera dal server le tipologie di cucina disponibili.
-     * <p>
-     * La richiesta viene eseguita in un thread virtuale e il selettore viene
-     * aggiornato sul thread JavaFX. In caso di errore viene mostrato un avviso.
-     * </p>
-     */
+    private void aggiornaEtichettePrezzoReale() {
+        double min = rangeSliderPrezzoReale.getLowValue();
+        double max = rangeSliderPrezzoReale.getHighValue();
+        lblPrezzoRealeMin.setText(FasciaPrezzo.formattaIntervallo(min, min, simboloValuta)
+                .replace(" – ", ""));  // mostra solo il valore
+        lblPrezzoRealeMax.setText(formattaValore(max, simboloValuta));
+    }
+
+    private String formattaValore(double valore, String simbolo) {
+        if (valore == (long) valore) {
+            return String.format("%,d %s", (long) valore, simbolo);
+        }
+        return String.format("%,.0f %s", valore, simbolo);
+    }
+
+    // ──────────────────────────────────────────────
+    //  Tipologie cucina
+    // ──────────────────────────────────────────────
+
     private void caricaTipologieCucina() {
         Thread.startVirtualThread(() -> {
             try {
                 List<String> tipologie =
                         ServerConnection.ottieniServer().ottieniTutteTipologieCucina();
-
                 Platform.runLater(() -> popolaMenuCucine(tipologie));
-
             } catch (RemoteException | NotBoundException | SistemaIndisponibileException e) {
-
                 System.err.println("[SEARCH_WARN] Impossibile caricare le tipologie di cucina: "
                         + e.getMessage());
-
                 Platform.runLater(() -> mostraErrore(
                         "Tipologie non disponibili",
                         "Impossibile caricare le tipologie di cucina dal server."
@@ -142,19 +237,10 @@ public class RicercaAvanzataController {
         });
     }
 
-    /**
-     * Popola il selettore con le tipologie di cucina ricevute dal server.
-     *
-     * @param tipologie tipologie disponibili
-     */
     private void popolaMenuCucine(List<String> tipologie) {
         cuisineSelector.impostaCucine(tipologie);
     }
 
-
-    /**
-     * Aggiorna l'etichetta che descrive la valutazione minima selezionata.
-     */
     private void aggiornaEtichettaRating() {
         double rating = ratingStelleMinime.ottieniValutazione();
         lblRatingValore.setText(rating == 0
@@ -162,15 +248,10 @@ public class RicercaAvanzataController {
                 : String.format(java.util.Locale.ITALY, "%.1f+ stelle", rating));
     }
 
-    /**
-     * Gestisce l'avvio della ricerca avanzata.
-     * <p>
-     * Verifica che sia stata inserita una località e la risolve tramite il
-     * servizio di geocoding prima di avviare la ricerca.
-     * </p>
-     *
-     * @param evento evento JavaFX usato per cambiare scena
-     */
+    // ──────────────────────────────────────────────
+    //  Ricerca
+    // ──────────────────────────────────────────────
+
     @FXML
     private void cercaRistorante(ActionEvent evento) {
         if (txtLocalita.getText().isBlank()) {
@@ -189,12 +270,6 @@ public class RicercaAvanzataController {
         );
     }
 
-    /**
-     * Memorizza i criteri selezionati e apre la lista dei ristoranti.
-     *
-     * @param evento evento JavaFX usato per cambiare scena
-     * @param luogo località risolta dal servizio di geocoding
-     */
     private void avviaRicerca(ActionEvent evento, GeocodingService.Luogo luogo) {
         int prezzoMinimo = (int) Math.round(rangeSliderPrezzo.getLowValue());
         int prezzoMassimo = (int) Math.round(rangeSliderPrezzo.getHighValue());
@@ -216,11 +291,32 @@ public class RicercaAvanzataController {
         SceneManager.cambiaScena(evento, "/org/uninsubria/theknife/client/views/listaRistoranti.fxml");
     }
 
-    /**
-     * Mostra un avviso relativo alla validità della località.
-     *
-     * @param messaggio descrizione dell'errore da mostrare
-     */
+    // ──────────────────────────────────────────────
+    //  Reimposta
+    // ──────────────────────────────────────────────
+
+    @FXML
+    private void reimpostaFiltri() {
+        txtLocalita.setText("");
+        cuisineSelector.svuotaSelezione();
+        rangeSliderPrezzo.setLowValue(FASCIA_MINIMA);
+        rangeSliderPrezzo.setHighValue(FASCIA_MASSIMA);
+        simboloValuta = "€";
+        confini = FasciaPrezzo.confiniPerSimbolo("€");
+        aggiornaRangeSliderReale();
+        sincronizzaSuSliderReale();
+        aggiornaEtichetteFascia();
+        aggiornaEtichettePrezzoReale();
+        ratingStelleMinime.impostaValutazione(0);
+        aggiornaEtichettaRating();
+        chkDelivery.setSelected(false);
+        chkPrenotazione.setSelected(false);
+    }
+
+    // ──────────────────────────────────────────────
+    //  Messaggi
+    // ──────────────────────────────────────────────
+
     private void mostraErroreLocalita(String messaggio) {
         Alert avviso = new Alert(Alert.AlertType.WARNING);
         SceneManager.impostaProprietario(avviso);
@@ -230,29 +326,6 @@ public class RicercaAvanzataController {
         avviso.showAndWait();
     }
 
-    /**
-     * Ripristina la località e tutti i filtri ai rispettivi valori predefiniti.
-     */
-    @FXML
-    private void reimpostaFiltri() {
-        txtLocalita.setText("");
-        cuisineSelector.svuotaSelezione();
-        rangeSliderPrezzo.setLowValue(FASCIA_MINIMA);
-        rangeSliderPrezzo.setHighValue(FASCIA_MASSIMA);
-        simboloValuta = "¤";
-        aggiornaEtichetteFascia();
-        ratingStelleMinime.impostaValutazione(0);
-        aggiornaEtichettaRating();
-        chkDelivery.setSelected(false);
-        chkPrenotazione.setSelected(false);
-    }
-
-    /**
-     * Mostra un avviso con il titolo e il messaggio specificati.
-     *
-     * @param titolo titolo dell'avviso
-     * @param messaggio testo da mostrare all'utente
-     */
     private void mostraErrore(String titolo, String messaggio) {
         Alert avviso = new Alert(Alert.AlertType.WARNING);
         SceneManager.impostaProprietario(avviso);

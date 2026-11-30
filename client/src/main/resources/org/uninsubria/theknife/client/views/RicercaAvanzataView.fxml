@@ -3,25 +3,23 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
-<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
-<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import org.controlsfx.control.RangeSlider?>
 <?import org.uninsubria.theknife.client.util.LuogoInput?>
 <?import org.uninsubria.theknife.client.util.stars.RatingContainer?>
+<?import org.uninsubria.theknife.client.util.components.CuisineSelector?>
 
 <!--
     Pagina di Ricerca Avanzata - TheKnife (Formato Orizzontale)
     Controller di riferimento: RicercaAvanzataController
 -->
-<?import org.uninsubria.theknife.client.util.components.CuisineSelector?>
 <BorderPane
             prefHeight="768.0"
             prefWidth="1024.0"
@@ -76,6 +74,31 @@
                                         styleClass="field-input"
                                 />
                             </VBox>
+
+                            <!-- Prezzo reale -->
+                            <VBox spacing="6" styleClass="field-group">
+                                <Label text="Prezzo medio (valuta locale)" styleClass="field-label"/>
+                                <RangeSlider fx:id="rangeSliderPrezzoReale"
+                                             min="0" max="120"
+                                             lowValue="0" highValue="120"
+                                             blockIncrement="5"
+                                             majorTickUnit="20"
+                                             minorTickCount="4"
+                                             snapToTicks="false"
+                                             showTickLabels="false"
+                                             showTickMarks="true"
+                                             styleClass="price-range-slider"/>
+                                <HBox spacing="16">
+                                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                        <Label text="Prezzo minimo" styleClass="field-label"/>
+                                        <Label fx:id="lblPrezzoRealeMin" text="0 €" styleClass="field-hint"/>
+                                    </VBox>
+                                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                        <Label text="Prezzo massimo" styleClass="field-label"/>
+                                        <Label fx:id="lblPrezzoRealeMax" text="120 €" styleClass="field-hint"/>
+                                    </VBox>
+                                </HBox>
+                            </VBox>
                         </VBox>
 
                         <!-- COLONNA DESTRA -->
@@ -96,11 +119,11 @@
                                 <HBox spacing="16">
                                     <VBox spacing="6" HBox.hgrow="ALWAYS">
                                         <Label text="Fascia minima" styleClass="field-label"/>
-                                        <Label fx:id="lblFasciaPrezzoMin" text="¤" styleClass="field-hint"/>
+                                        <Label fx:id="lblFasciaPrezzoMin" text="€" styleClass="field-hint"/>
                                     </VBox>
                                     <VBox spacing="6" HBox.hgrow="ALWAYS">
                                         <Label text="Fascia massima" styleClass="field-label"/>
-                                        <Label fx:id="lblFasciaPrezzoMax" text="¤¤¤¤" styleClass="field-hint"/>
+                                        <Label fx:id="lblFasciaPrezzoMax" text="€€€€" styleClass="field-hint"/>
                                     </VBox>
                                 </HBox>
                                 <Label text="La valuta segue la località; * include tutte le fasce." styleClass="field-hint"/>
