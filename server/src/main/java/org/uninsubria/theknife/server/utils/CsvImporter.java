@@ -60,11 +60,12 @@ public class CsvImporter {
     public static void importaSeNecessario() {
         long importStartTime = System.nanoTime();
         if (datiGiaPresenti()) {
+            int fasceAggiornate = aggiornaFascePrezzoMancanti();
             int contattiAggiornati = aggiornaContattiDataset();
             int serviziAggiornati = distribuisciServiziDataset();
             double elapsedSeconds = (System.nanoTime() - importStartTime) / 1_000_000_000.0;
-            System.out.printf("[ETL_INFO] Ristoranti già presenti; aggiornati dati dataset per %d record e servizi per %d record in %.1f secondi.%n",
-                    contattiAggiornati, serviziAggiornati, elapsedSeconds);
+            System.out.printf("[ETL_INFO] Ristoranti già presenti; aggiornate fasce prezzo per %d record, dati dataset per %d record e servizi per %d record in %.1f secondi.%n",
+                    fasceAggiornate, contattiAggiornati, serviziAggiornati, elapsedSeconds);
             return;
         }
 
@@ -336,6 +337,69 @@ public class CsvImporter {
         } catch (SQLException e) {
             throw new IllegalStateException("Impossibile distribuire i servizi del dataset.", e);
         }
+    }
+
+    /**
+     * Ripristina le fasce di prezzo mancanti per i ristoranti del dataset,
+     * recuperando il dato simbolico dalla colonna Price del CSV.
+     * Necessario per database migrati dalla versione con prezzo numerico,
+     * dove la migrazione V4 ha azzerato le fasce con prezzo_stimato = TRUE.
+     *
+     * @return numero di record aggiornati
+     */
+    private static int aggiornaFascePrezzoMancanti() {
+        String sql = """
+                UPDATE RistorantiTheKnife r
+                SET fascia_prezzo = ?
+                FROM Utenti u
+                WHERE r.id_gestore = u.id_utente
+                  AND u.email LIKE 'dataset.manager.%@example.invalid'
+                  AND r.nome = ?
+                  AND r.indirizzo = ?
+                  AND LOWER(r.citta) = LOWER(?)
+                  AND LOWER(r.nazione) = LOWER(?)
+                  AND ROUND(r.longitudine, 7) = ROUND(?::numeric, 7)
+                  AND ROUND(r.latitudine, 7) = ROUND(?::numeric, 7)
+                  AND r.fascia_prezzo IS NULL
+                """;
+        int aggiornati = 0;
+        int pending = 0;
+        try (InputStream is = CsvImporter.class.getResourceAsStream("/dataset/michelin_my_maps_clean.csv");
+             BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
+             CSVParser csv = CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).get().parse(reader);
+             Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            for (CSVRecord record : csv) {
+                if (record.size() < 7) {
+                    continue;
+                }
+                String fasciaPrezzo = FasciaPrezzo.normalizza(record.get(3));
+                if (fasciaPrezzo == null) {
+                    continue;
+                }
+                String[] localita = analizzaLocalita(record.get(2));
+                String city = localita[0];
+                String country = localita[1];
+                stmt.setString(1, fasciaPrezzo);
+                stmt.setString(2, pulisciStringa(record.get(0)));
+                stmt.setString(3, pulisciStringa(record.get(1)));
+                stmt.setString(4, city);
+                stmt.setString(5, country);
+                stmt.setString(6, pulisciStringa(record.get(5)));
+                stmt.setString(7, pulisciStringa(record.get(6)));
+                stmt.addBatch();
+                if (++pending >= BATCH_SIZE) {
+                    aggiornati += contaAggiornamenti(stmt.executeBatch());
+                    pending = 0;
+                }
+            }
+            if (pending > 0) {
+                aggiornati += contaAggiornamenti(stmt.executeBatch());
+            }
+        } catch (Exception e) {
+            throw new IllegalStateException("Impossibile aggiornare le fasce di prezzo dal dataset.", e);
+        }
+        return aggiornati;
     }
 
     private static String valoreDataset(CSVRecord record, int indice) {
