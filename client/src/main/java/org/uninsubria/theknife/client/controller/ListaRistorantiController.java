@@ -380,7 +380,7 @@ public class ListaRistorantiController {
         } else if (prezzo != null && !prezzo.equals(TUTTI_PREZZI)) {
             for (int livello = 1; livello <= 4; livello++) {
                 if (prezzo.equals(etichettaFascia(livello))) {
-                    prezzoMin = FasciaPrezzo.simboli(simboloValuta, livello);
+                    prezzoMin = FasciaPrezzo.simboli("¤", livello);
                     prezzoMax = prezzoMin;
                     break;
                 }
@@ -599,14 +599,16 @@ public class ListaRistorantiController {
      */
     private String formattaEtichettaPrezzo(String prezzoMin, String prezzoMax) {
         String minimo = prezzoMin == null || FasciaPrezzo.QUALSIASI.equals(prezzoMin)
-                ? "qualsiasi" : "da " + prezzoMin;
+                ? "qualsiasi" : "da " + FasciaPrezzo.etichettaFascia(
+                        simboloValuta, FasciaPrezzo.livello(prezzoMin));
         String massimo = prezzoMax == null || FasciaPrezzo.QUALSIASI.equals(prezzoMax)
-                ? "qualsiasi" : "fino a " + prezzoMax;
+                ? "qualsiasi" : "fino a " + FasciaPrezzo.etichettaFascia(
+                        simboloValuta, FasciaPrezzo.livello(prezzoMax));
         return "Personalizzato: " + minimo + ", " + massimo;
     }
 
     private String etichettaFascia(int livello) {
-        return FasciaPrezzo.simboli(simboloValuta, livello) + " — Fascia " + livello;
+        return FasciaPrezzo.etichettaFascia(simboloValuta, livello) + " — Fascia " + livello;
     }
 
     /**

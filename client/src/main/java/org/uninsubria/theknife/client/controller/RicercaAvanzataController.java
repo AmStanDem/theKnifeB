@@ -197,8 +197,8 @@ public class RicercaAvanzataController {
     private void aggiornaEtichetteFascia() {
         int minimo = (int) Math.round(rangeSliderPrezzo.getLowValue());
         int massimo = (int) Math.round(rangeSliderPrezzo.getHighValue());
-        lblFasciaPrezzoMin.setText(FasciaPrezzo.simboli(simboloValuta, minimo));
-        lblFasciaPrezzoMax.setText(FasciaPrezzo.simboli(simboloValuta, massimo));
+        lblFasciaPrezzoMin.setText(FasciaPrezzo.etichettaFascia(simboloValuta, minimo));
+        lblFasciaPrezzoMax.setText(FasciaPrezzo.etichettaFascia(simboloValuta, massimo));
     }
 
     private void aggiornaEtichettePrezzoReale() {
@@ -274,9 +274,9 @@ public class RicercaAvanzataController {
         int prezzoMinimo = (int) Math.round(rangeSliderPrezzo.getLowValue());
         int prezzoMassimo = (int) Math.round(rangeSliderPrezzo.getHighValue());
         String fasciaMinima = prezzoMinimo == FASCIA_MINIMA && prezzoMassimo == FASCIA_MASSIMA
-                ? FasciaPrezzo.QUALSIASI : FasciaPrezzo.simboli(simboloValuta, prezzoMinimo);
+                ? FasciaPrezzo.QUALSIASI : FasciaPrezzo.simboli("¤", prezzoMinimo);
         String fasciaMassima = prezzoMinimo == FASCIA_MINIMA && prezzoMassimo == FASCIA_MASSIMA
-                ? FasciaPrezzo.QUALSIASI : FasciaPrezzo.simboli(simboloValuta, prezzoMassimo);
+                ? FasciaPrezzo.QUALSIASI : FasciaPrezzo.simboli("¤", prezzoMassimo);
         RicercaIniziale.imposta(
                 "",
                 luogo,

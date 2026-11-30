@@ -55,18 +55,40 @@ public final class FasciaPrezzo {
         return simbolo.repeat(livello);
     }
 
+    /**
+     * Formatta il livello usando il simbolo locale o, quando questo è composto,
+     * il codice/simbolo completo della valuta seguito dal livello.
+     */
+    public static String etichettaFascia(String simbolo, int livello) {
+        if (simbolo == null || simbolo.isBlank() || livello < 1 || livello > 4) {
+            throw new IllegalArgumentException("Simbolo o livello di prezzo non valido.");
+        }
+        String valore = simbolo.strip();
+        return valore.codePointCount(0, valore.length()) == 1
+                && Character.getType(valore.codePointAt(0)) == Character.CURRENCY_SYMBOL
+                ? simboli(valore, livello)
+                : valore + " × " + livello;
+    }
+
     public static String simboloValuta(String countryCode) {
         if (countryCode == null || !countryCode.matches("(?i)[a-z]{2}")) {
             return "€";
         }
         try {
-            Currency valuta = Currency.getInstance(new Locale("", countryCode.toUpperCase(Locale.ROOT)));
-            String simbolo = valuta.getSymbol(new Locale("", countryCode.toUpperCase(Locale.ROOT)));
-            return simbolo.codePointCount(0, simbolo.length()) == 1
-                    && Character.getType(simbolo.codePointAt(0)) == Character.CURRENCY_SYMBOL
-                    ? simbolo : "€";
+            Locale localita = new Locale.Builder()
+                    .setRegion(countryCode.toUpperCase(Locale.ROOT))
+                    .build();
+            Currency valuta = Currency.getInstance(localita);
+            String simbolo = valuta.getSymbol(localita);
+            String simboloLocale = simbolo.codePoints()
+                    .filter(codePoint -> Character.getType(codePoint) != Character.FORMAT)
+                    .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
+                    .toString()
+                    .strip();
+            return simboloLocale.isEmpty() || "¤".equals(simboloLocale)
+                    ? valuta.getCurrencyCode() : simboloLocale;
         } catch (IllegalArgumentException e) {
-            return "€";
+            return "¤";
         }
     }
 
