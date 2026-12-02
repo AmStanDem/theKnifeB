@@ -4,6 +4,8 @@
  */
 package org.uninsubria.theknife.client.util;
 
+import org.uninsubria.theknife.common.util.FasciaPrezzo;
+
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -73,12 +75,16 @@ public final class RicercaIniziale {
 
     /**
      * Memorizza il testo e la località per la ricerca iniziale senza filtri aggiuntivi.
+     * Il simbolo della valuta viene derivato dal codice nazione del luogo,
+     * in modo che le fasce di prezzo vengano visualizzate correttamente.
      *
      * @param testo testo libero della ricerca
      * @param luogo località selezionata, oppure {@code null}
      */
     public static void imposta(String testo, GeocodingService.Luogo luogo) {
-        imposta(testo, luogo, List.of(), null, null, null, false, false);
+        String simbolo = luogo != null && luogo.codiceNazione() != null
+                ? FasciaPrezzo.simboloFasce(luogo.codiceNazione()) : FasciaPrezzo.FALLBACK_SIMBOLO;
+        imposta(testo, luogo, List.of(), null, null, null, false, false, simbolo);
     }
 
     /**
@@ -137,7 +143,7 @@ public final class RicercaIniziale {
     private static String primoSimbolo(String fasciaMinima, String fasciaMassima) {
         String fascia = fasciaMinima != null && !fasciaMinima.equals("*")
                 ? fasciaMinima : fasciaMassima;
-        return fascia == null || fascia.equals("*") ? "¤" : fascia.substring(0, 1);
+        return fascia == null || fascia.equals("*") ? "€" : fascia.substring(0, 1);
     }
 
     /**

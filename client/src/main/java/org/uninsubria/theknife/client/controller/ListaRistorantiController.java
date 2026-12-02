@@ -116,7 +116,7 @@ public class ListaRistorantiController {
     private String prezzoMinPersonalizzato;
     private String prezzoMaxPersonalizzato;
     private String etichettaPrezzoPersonalizzata;
-    private String simboloValuta = "¤";
+    private String simboloValuta = "€";
 
     /**
      * Inizializza i filtri, ripristina i criteri salvati e avvia il primo
@@ -380,7 +380,7 @@ public class ListaRistorantiController {
         } else if (prezzo != null && !prezzo.equals(TUTTI_PREZZI)) {
             for (int livello = 1; livello <= 4; livello++) {
                 if (prezzo.equals(etichettaFascia(livello))) {
-                    prezzoMin = FasciaPrezzo.simboli("¤", livello);
+                    prezzoMin = FasciaPrezzo.simboli(simboloValuta, livello);
                     prezzoMax = prezzoMin;
                     break;
                 }

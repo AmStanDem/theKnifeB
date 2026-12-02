@@ -154,7 +154,7 @@ public class FormRistoranteController implements BackHandler {
         txtIndirizzo.setOnLuogoSelezionato(luogo -> {
             txtCitta.setText(luogo.localita());
             txtNazione.setText(luogo.nazione());
-            impostaFascePrezzo(FasciaPrezzo.simboloValuta(luogo.codiceNazione()));
+            impostaFascePrezzo(FasciaPrezzo.simboloFasce(luogo.codiceNazione()));
         });
 
         comboCucine.setDisable(true);
@@ -395,7 +395,7 @@ public class FormRistoranteController implements BackHandler {
         txtNome.setText(ristorante.nome());
         txtCitta.setText(ristorante.citta());
         txtNazione.setText(ristorante.nazione());
-        String simbolo = ristorante.fasciaPrezzo() == null ? "¤"
+        String simbolo = ristorante.fasciaPrezzo() == null ? "€"
                 : ristorante.fasciaPrezzo().substring(0, 1);
         impostaFascePrezzo(simbolo);
         chkDelivery.setSelected(Boolean.TRUE.equals(ristorante.consegna()));

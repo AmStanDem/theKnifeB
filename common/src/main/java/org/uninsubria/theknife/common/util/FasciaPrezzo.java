@@ -46,6 +46,7 @@ public final class FasciaPrezzo {
                 ? 0 : normalizzata.codePointCount(0, normalizzata.length());
     }
 
+    /** Genera la fascia: {@code simboli("€", 2) → "€€"}. */
     public static String simboli(String simbolo, int livello) {
         if (simbolo == null || simbolo.codePointCount(0, simbolo.length()) != 1
                 || Character.getType(simbolo.codePointAt(0)) != Character.CURRENCY_SYMBOL
@@ -56,44 +57,103 @@ public final class FasciaPrezzo {
     }
 
     /**
-     * Formatta il livello usando il simbolo locale o, quando questo è composto,
-     * il codice/simbolo completo della valuta seguito dal livello.
+     * Simbolo di valuta neutro usato come placebolder quando non è
+     * possibile determinare la valuta effettiva del Paese.
+     * Pubblico perché usato anche dai controller per il fallback.
      */
-    public static String etichettaFascia(String simbolo, int livello) {
-        if (simbolo == null || simbolo.isBlank() || livello < 1 || livello > 4) {
-            throw new IllegalArgumentException("Simbolo o livello di prezzo non valido.");
-        }
-        String valore = simbolo.strip();
-        return valore.codePointCount(0, valore.length()) == 1
-                && Character.getType(valore.codePointAt(0)) == Character.CURRENCY_SYMBOL
-                ? simboli(valore, livello)
-                : valore + " × " + livello;
-    }
+    public static final String FALLBACK_SIMBOLO = "¤";
+    /**
+     * Simbolo di fascia di fallback, usato localmente solo per la
+     * formattazione dell'intervallo quando la valuta non è riconosciuta.
+     */
+    private static final String FALLBACK_FASCIA = "~";
 
-    public static String simboloValuta(String countryCode) {
+    /**
+     * Restituisce un singolo simbolo di valuta adatto a comporre le fasce
+     * (ad esempio per {@link #simboli}). Per nazioni che condividono lo
+     * stesso simbolo (Giappone e Cina → ¥) restituisce sempre quel simbolo.
+     * Usa il codice ISO della valuta come fallback (es. "NGN" per Nigeria),
+     * così da non mostrare mai la valuta sbagliata.
+     */
+    public static String simboloFasce(String countryCode) {
         if (countryCode == null || !countryCode.matches("(?i)[a-z]{2}")) {
-            return "€";
+            return FALLBACK_SIMBOLO;
         }
         try {
-            Locale localita = new Locale.Builder()
-                    .setRegion(countryCode.toUpperCase(Locale.ROOT))
-                    .build();
-            Currency valuta = Currency.getInstance(localita);
-            String simbolo = valuta.getSymbol(localita);
-            String simboloLocale = simbolo.codePoints()
-                    .filter(codePoint -> Character.getType(codePoint) != Character.FORMAT)
-                    .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
-                    .toString()
-                    .strip();
-            return simboloLocale.isEmpty() || "¤".equals(simboloLocale)
-                    ? valuta.getCurrencyCode() : simboloLocale;
+            Currency valuta = Currency.getInstance(
+                    new Locale("", countryCode.toUpperCase(Locale.ROOT)));
+            String codice = valuta.getCurrencyCode();
+            return switch (codice) {
+                case "EUR" -> "€";
+                case "USD", "AUD", "CAD", "SGD", "HKD", "NZD", "TWD" -> "$";
+                case "GBP" -> "£";
+                case "JPY", "CNY" -> "¥";
+                case "KRW" -> "₩";
+                case "THB" -> "฿";
+                case "VND" -> "₫";
+                case "TRY" -> "₺";
+                case "INR" -> "₹";
+                case "RUB" -> "₽";
+                case "BRL" -> "R$";
+                case "CHF" -> "CHF";
+                case "SEK", "NOK", "DKK", "ISK" -> "kr";
+                case "PLN" -> "zł";
+                case "CZK" -> "Kč";
+                case "HUF" -> "Ft";
+                case "MXN" -> "MX$";
+                case "ZAR" -> "R";
+                case "PHP" -> "₱";
+                // Valuta sconosciuta: usa il codice ISO (es. "NGN", "EGP", "MAD")
+                default -> codice;
+            };
         } catch (IllegalArgumentException e) {
-            return "¤";
+            return FALLBACK_SIMBOLO;
+        }
+    }
+
+    /**
+     * Restituisce una chiave univoca di valuta per la nazione, che tiene
+     * conto dei Paesi con lo stesso simbolo ma soglie diverse (Giappone:
+     * {@code "¥JP"}, Cina: {@code "¥CN"}). Per la formattazione usa questo.
+     */
+    public static String chiaveValuta(String countryCode) {
+        if (countryCode == null || !countryCode.matches("(?i)[a-z]{2}")) {
+            return FALLBACK_SIMBOLO;
+        }
+        try {
+            Currency valuta = Currency.getInstance(
+                    new Locale("", countryCode.toUpperCase(Locale.ROOT)));
+            String codice = valuta.getCurrencyCode();
+            return switch (codice) {
+                case "EUR" -> "€";
+                case "USD", "AUD", "CAD", "SGD", "HKD", "NZD", "TWD" -> "$";
+                case "GBP" -> "£";
+                case "JPY" -> "¥JP";
+                case "CNY" -> "¥CN";
+                case "KRW" -> "���";
+                case "THB" -> "฿";
+                case "VND" -> "₫";
+                case "TRY" -> "₺";
+                case "INR" -> "₹";
+                case "RUB" -> "₽";
+                case "BRL" -> "R$";
+                case "CHF" -> "CHF";
+                case "SEK", "NOK", "DKK", "ISK" -> "kr";
+                case "PLN" -> "zł";
+                case "CZK" -> "Kč";
+                case "HUF" -> "Ft";
+                case "MXN" -> "MX$";
+                case "ZAR" -> "R";
+                case "PHP" -> "₱";
+                default -> codice;
+            };
+        } catch (IllegalArgumentException e) {
+            return FALLBACK_SIMBOLO;
         }
     }
 
     // ──────────────────────────────────────────────
-    //  Confini di prezzo per valuta
+    //  Confini di prezzo per valuta / nazione
     // ──────────────────────────────────────────────
 
     /**
@@ -106,9 +166,7 @@ public final class FasciaPrezzo {
         public double minimo() { return 0; }
         public double massimo() { return fascia4Max; }
 
-        /**
-         * Restituisce l'intervallo [min, max) della fascia indicata.
-         */
+        /** Restituisce l'intervallo [min, max) della fascia indicata. */
         public double[] intervallo(int livello) {
             return switch (livello) {
                 case 1 -> new double[]{0, fascia1Max};
@@ -119,9 +177,7 @@ public final class FasciaPrezzo {
             };
         }
 
-        /**
-         * Restituisce il livello (1-4) a cui appartiene un prezzo.
-         */
+        /** Restituisce il livello (1-4) a cui appartiene un prezzo. */
         public int livelloDaPrezzo(double prezzo) {
             if (prezzo < fascia1Max) return 1;
             if (prezzo < fascia2Max) return 2;
@@ -131,9 +187,38 @@ public final class FasciaPrezzo {
     }
 
     /**
-     * Soglie di prezzo per valuta, coerenti con la guida alle fasce.
-     * I valori sono i limiti superiori (esclusi) di fascia 1, 2, 3 e il
-     * massimo della fascia 4.
+     * Soglie per nazione — prioritarie su quelle per simbolo.
+     * Risolve il conflitto tra Giappone e Cina (entrambi ¥ ma fasce diverse).
+     */
+    private static final Map<String, ConfiniPrezzo> CONFINI_PER_NAZIONE = Map.ofEntries(
+            Map.entry("IT", new ConfiniPrezzo(15, 35, 70, 120)),
+            Map.entry("FR", new ConfiniPrezzo(18, 40, 80, 150)),
+            Map.entry("DE", new ConfiniPrezzo(15, 35, 75, 140)),
+            Map.entry("ES", new ConfiniPrezzo(12, 30, 60, 110)),
+            Map.entry("JP", new ConfiniPrezzo(1000, 3000, 8000, 20000)),
+            Map.entry("CN", new ConfiniPrezzo(50, 150, 400, 800)),
+            Map.entry("US", new ConfiniPrezzo(15, 35, 75, 120)),
+            Map.entry("GB", new ConfiniPrezzo(12, 30, 65, 100)),
+            Map.entry("KR", new ConfiniPrezzo(10000, 30000, 70000, 120000)),
+            Map.entry("TH", new ConfiniPrezzo(150, 500, 1500, 3500)),
+            Map.entry("VN", new ConfiniPrezzo(70000, 250000, 700000, 1800000)),
+            Map.entry("TR", new ConfiniPrezzo(250, 750, 1800, 3500)),
+            Map.entry("CH", new ConfiniPrezzo(20, 45, 90, 160)),
+            Map.entry("SE", new ConfiniPrezzo(100, 250, 500, 900)),
+            Map.entry("PL", new ConfiniPrezzo(25, 55, 120, 220)),
+            Map.entry("BR", new ConfiniPrezzo(30, 70, 150, 300)),
+            Map.entry("RU", new ConfiniPrezzo(500, 1200, 3000, 6000)),
+            Map.entry("IN", new ConfiniPrezzo(300, 800, 2000, 4000)),
+            Map.entry("CZ", new ConfiniPrezzo(100, 250, 600, 1200)),
+            Map.entry("HU", new ConfiniPrezzo(1500, 4000, 9000, 18000)),
+            Map.entry("MX", new ConfiniPrezzo(150, 350, 700, 1500)),
+            Map.entry("AR", new ConfiniPrezzo(5000, 12000, 25000, 50000))
+    );
+
+    /**
+     * Soglie di fallback per simbolo di valuta / codice ISO quando la
+     * nazione non ha soglie dedicate.  Il placeholder generico
+     * {@code FALLBACK_SIMBOLO} e i codici ISO sconosciuti cadono sull'Euro.
      */
     private static final Map<String, ConfiniPrezzo> CONFINI_PER_SIMBOLO = Map.ofEntries(
             Map.entry("€",   new ConfiniPrezzo(15, 35, 70, 120)),
@@ -148,16 +233,59 @@ public final class FasciaPrezzo {
             Map.entry("kr",  new ConfiniPrezzo(100, 250, 500, 900)),
             Map.entry("zł",  new ConfiniPrezzo(25, 55, 120, 220)),
             Map.entry("R$",  new ConfiniPrezzo(30, 70, 150, 300)),
-            Map.entry("₽",   new ConfiniPrezzo(500, 1200, 3000, 6000))
+            Map.entry("₽",   new ConfiniPrezzo(500, 1200, 3000, 6000)),
+            Map.entry("₹",   new ConfiniPrezzo(300, 800, 2000, 4000)),
+            Map.entry("Kč",  new ConfiniPrezzo(100, 250, 600, 1200)),
+            Map.entry("Ft",  new ConfiniPrezzo(1500, 4000, 9000, 18000))
     );
 
+    /** Restituisce i confini per una nazione (prioritari) o per simbolo (fallback). */
+    public static ConfiniPrezzo confiniPerNazione(String countryCode) {
+        if (countryCode != null) {
+            String codice = countryCode.toUpperCase(Locale.ROOT);
+            ConfiniPrezzo cp = CONFINI_PER_NAZIONE.get(codice);
+            if (cp != null) return cp;
+        }
+        String simbolo = countryCode != null ? simboloFasce(countryCode) : FALLBACK_SIMBOLO;
+        return confiniPerSimbolo(simbolo);
+    }
+
     /**
-     * Restituisce i confini di prezzo per una valuta; se non disponibili
-     * usa quelli dell'Euro come default.
+     * Restituisce i confini per un simbolo. Se il simbolo non è
+     * riconosciuto (es. codice ISO sconosciuto o {@code FALLBACK_SIMBOLO})
+     * restituisce un range placeholder visibile e non ingannevole.
      */
-    public static ConfiniPrezzo confiniPerSimbolo(String simboloValuta) {
-        ConfiniPrezzo confini = CONFINI_PER_SIMBOLO.get(simboloValuta);
-        return confini != null ? confini : CONFINI_PER_SIMBOLO.get("€");
+    public static ConfiniPrezzo confiniPerSimbolo(String simbolo) {
+        if (simbolo == null || FALLBACK_SIMBOLO.equals(simbolo)) {
+            return CONFINI_PLACEHOLDER;
+        }
+        ConfiniPrezzo cp = CONFINI_PER_SIMBOLO.get(simbolo);
+        return cp != null ? cp : CONFINI_PLACEHOLDER;
+    }
+
+    /**
+     * Range placeholder visibile per valute non configurate.
+     * Mostra "0 – 999" per non dare l'impressione errata che
+     * siano in € o $.
+     */
+    private static final ConfiniPrezzo CONFINI_PLACEHOLDER =
+            new ConfiniPrezzo(10, 50, 200, 999);
+
+    /**
+     * Formatta il livello usando il simbolo. Per simboli singoli (€, $, £)
+     * restituisce la ripetizione (€€); per codici alfabetici (CHF) restituisce
+     * "CHF × 2". Usato dai filtri della lista ristoranti e ricerca avanzata.
+     */
+    public static String etichettaFascia(String simbolo, int livello) {
+        if (simbolo == null || simbolo.isBlank() || livello < 1 || livello > 4) {
+            throw new IllegalArgumentException("Simbolo o livello di prezzo non valido.");
+        }
+        String valore = simbolo.strip();
+        if (valore.codePointCount(0, valore.length()) == 1
+                && Character.getType(valore.codePointAt(0)) == Character.CURRENCY_SYMBOL) {
+            return simboli(valore, livello);
+        }
+        return valore + " × " + livello;
     }
 
     // ──────────────────────────────────────────────
@@ -165,9 +293,11 @@ public final class FasciaPrezzo {
     // ──────────────────────────────────────────────
 
     /**
-     * Restituisce una descrizione leggibile del prezzo medio a partire
-     * dalla fascia simbolica e dal codice nazione. Ad esempio per un
-     * ristorante €€ in Italia restituisce "€€  ·  15 – 35 €".
+     * Restituisce una descrizione leggibile del prezzo: fascia + intervallo.
+     * Esempio: {@code "€€  ·  15 – 35 €"}.
+     * Usa i confini specifici per nazione quando disponibili.
+     * Quando la valuta equivale al placeholder usa {@code FALLBACK_FASCIA}
+     * e mostra il codice ISO per trasparenza.
      */
     public static String formattaPrezzo(String fasciaPrezzo, String countryCode) {
         if (fasciaPrezzo == null || fasciaPrezzo.isBlank()) {
@@ -177,19 +307,18 @@ public final class FasciaPrezzo {
         if (livello == 0) {
             return "Prezzo n.d.";
         }
-        String simbolo = simboloValuta(countryCode);
-        ConfiniPrezzo confini = confiniPerSimbolo(simbolo);
-        double[] intervallo = confini.intervallo(livello);
-        String intervalloStr = formatoIntervallo(intervallo[0], intervallo[1], simbolo);
-        return fasciaPrezzo + "  ·  " + intervalloStr;
+        ConfiniPrezzo confini = confiniPerNazione(countryCode);
+        double[] intv = confini.intervallo(livello);
+        String simbolo = simboloVisuale(fasciaPrezzo);
+        String intervallo = formatoIntervallo(intv[0], intv[1], simbolo);
+        return fasciaPrezzo + "  ·  " + intervallo;
     }
 
     /**
-     * Restituisce l'intervallo formattato senza il prefisso simbolico.
-     * Ad esempio "15 – 35 €".
+     * Restituisce l'intervallo formattato. Esempio: {@code "15 – 35 €"}.
      */
-    public static String formattaIntervallo(double min, double max, String simboloValuta) {
-        return formatoIntervallo(min, max, simboloValuta);
+    public static String formattaIntervallo(double min, double max, String simboloVisuale) {
+        return formatoIntervallo(min, max, simboloVisuale);
     }
 
     private static String formatoIntervallo(double min, double max, String simbolo) {
@@ -201,5 +330,14 @@ public final class FasciaPrezzo {
             return String.format("%,d", (long) valore);
         }
         return String.format("%,.0f", valore);
+    }
+
+    /**
+     * Estrae il simbolo da mostrare all'utente dalla fascia salvata.
+     * Per il form, invece, usa {@link #simboloFasce(String)}.
+     */
+    private static String simboloVisuale(String fasciaPrezzo) {
+        if (fasciaPrezzo == null || fasciaPrezzo.isBlank()) return FALLBACK_SIMBOLO;
+        return fasciaPrezzo.substring(0, fasciaPrezzo.offsetByCodePoints(0, 1));
     }
 }
