@@ -1,0 +1,6 @@
+stateDiagram-v2
+    [*] --> Modificabile: caricata con versione v
+    Modificabile --> Aggiornata: UPDATE versione=v -> v+1
+    Modificabile --> Obsoleta: versione != v
+    Obsoleta --> Modificabile: ricarica dati
+    Aggiornata --> [*]

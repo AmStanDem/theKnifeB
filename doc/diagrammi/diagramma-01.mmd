@@ -1,0 +1,56 @@
+classDiagram
+    namespace common {
+        class ITheKnifeServer {
+            <<interface>>
+            +accedi(email, password)
+            +registrazione(utente, password)
+            +cercaRistorantePaginato(richiesta)
+            +aggiungiRecensione(recensione, idRisto, idUtente)
+            +sottoscrivi(ambito, idDest, obs)
+        }
+        class RemoteObserver { <<interface>> +datiCambiati(evento) }
+        class RistoranteDTO
+        class UtenteDTO
+        class RecensioneDTO
+        class FasciaPrezzo
+    }
+    namespace server {
+        class TheKnifeServerImpl
+        class UtenteService
+        class RistoranteService
+        class RecensioneService
+        class PreferitiService
+        class RemoteSubscriptionManager
+        class UtenteDAO
+        class RistoranteDAO
+        class RecensioneDAO
+        class PreferitiDAO
+        class DatabaseConfig
+    }
+    namespace client {
+        class AuthController
+        class ListaRistorantiController
+        class AreaRistoranteController
+        class ServerConnection
+        class RemoteRefreshManager
+    }
+    ITheKnifeServer <|.. TheKnifeServerImpl
+    TheKnifeServerImpl --> UtenteService
+    TheKnifeServerImpl --> RistoranteService
+    TheKnifeServerImpl --> RecensioneService
+    TheKnifeServerImpl --> PreferitiService
+    TheKnifeServerImpl --> RemoteSubscriptionManager
+    UtenteService --> UtenteDAO
+    RistoranteService --> RistoranteDAO
+    RecensioneService --> RecensioneDAO
+    PreferitiService --> PreferitiDAO
+    UtenteDAO --> DatabaseConfig
+    RistoranteDAO --> DatabaseConfig
+    RecensioneDAO --> DatabaseConfig
+    PreferitiDAO --> DatabaseConfig
+    ServerConnection ..> ITheKnifeServer : usa stub
+    RemoteRefreshManager ..|> RemoteObserver
+    RemoteRefreshManager ..> ServerConnection
+    AuthController ..> ServerConnection
+    ListaRistorantiController ..> ServerConnection
+    AreaRistoranteController ..> ServerConnection

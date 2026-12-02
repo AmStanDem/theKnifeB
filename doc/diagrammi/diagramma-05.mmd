@@ -1,0 +1,9 @@
+flowchart LR
+    U([Utente]) -->|email,password| AC[AuthController]
+    AC -->|ottieniServer| SC[ServerConnection]
+    SC -->|accedi| TS[TheKnifeServerImpl]
+    TS -->|autentica| US[UtenteService]
+    US -->|trovaPerEmail| DAO[UtenteDAO]
+    DAO -->|SELECT| DB[(PostgreSQL)]
+    US -.->|UtenteDTO| TS
+    TS -.->|UtenteDTO| AC

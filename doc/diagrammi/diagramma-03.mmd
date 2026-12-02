@@ -1,0 +1,20 @@
+sequenceDiagram
+    actor U as Utente
+    participant C as ListaRistorantiController
+    participant SC as ServerConnection
+    participant S as TheKnifeServerImpl
+    participant RS as RistoranteService
+    participant DAO as RistoranteDAO
+    participant DB as PostgreSQL+PostGIS
+    U->>C: imposta filtri e località
+    C->>SC: ottieniServer()
+    C->>S: cercaRistorantePaginato(richiesta)
+    S->>RS: cercaRistorantePaginato(richiesta)
+    RS->>RS: valida località, coordinate, raggio
+    RS->>DAO: cercaPagina(richiesta)
+    DAO->>DB: SELECT ... WHERE <filtri> ORDER BY ST_Distance LIMIT ? OFFSET ?
+    DB-->>DAO: righe (limite+1)
+    DAO-->>RS: PaginaRistorantiDTO
+    RS-->>S: PaginaRistorantiDTO
+    S-->>C: PaginaRistorantiDTO
+    C->>C: aggiorna lista (Platform.runLater)

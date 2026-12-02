@@ -1,0 +1,8 @@
+stateDiagram-v2
+    [*] --> Ospite
+    Ospite --> Autenticato: login/registrazione riusciti
+    Autenticato --> Ospite: logout
+    state Autenticato {
+        [*] --> Cliente
+        Cliente --> Gestore: (ruolo deciso alla registrazione)
+    }

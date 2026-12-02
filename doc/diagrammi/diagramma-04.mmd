@@ -1,0 +1,28 @@
+sequenceDiagram
+    actor U as Cliente
+    participant C as ScriviRecensioneController
+    participant S as TheKnifeServerImpl
+    participant RS as RecensioneService
+    participant DAO as RecensioneDAO
+    participant DB as PostgreSQL
+    participant SUB as RemoteSubscriptionManager
+    U->>C: salva recensione (testo, stelle, versioneAttesa)
+    C->>S: modificaRecensione(idRec, idUtente, testo, stelle, versioneAttesa)
+    S->>RS: modifica(...)
+    RS->>RS: valida testo e valutazione (1..5, mezze stelle)
+    RS->>DAO: modificaRecensione(..., versioneAttesa)
+    DAO->>DB: UPDATE ... WHERE versione = ? RETURNING id_ristorante
+    alt versione corrente = attesa
+        DB-->>DAO: id_ristorante (riga aggiornata)
+        DAO-->>RS: EsitoModifica(aggiornata=true)
+        RS->>SUB: pubblica(idRisto, idUtente, RECENSIONE_MODIFICATA)
+        SUB-->>C: notifica asincrona ai sottoscritti
+        RS-->>C: OK
+    else versione diversa
+        DB-->>DAO: 0 righe
+        DAO->>DB: EXISTS (id_recensione, id_utente)
+        DB-->>DAO: true
+        DAO-->>RS: EsitoModifica(aggiornata=false, esiste=true)
+        RS-->>C: ModificaObsoletaException
+        C->>U: "Recensione modificata altrove: ricarica"
+    end

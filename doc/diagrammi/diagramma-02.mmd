@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor U as Utente
+    participant C as AuthController (JavaFX)
+    participant SC as ServerConnection
+    participant S as TheKnifeServerImpl
+    participant US as UtenteService
+    participant DAO as UtenteDAO
+    participant DB as PostgreSQL
+    U->>C: click "Accedi" (email, password)
+    C->>SC: ottieniServer()
+    SC-->>C: stub ITheKnifeServer
+    C->>S: accedi(email, password)  [thread virtuale]
+    S->>US: autentica(email, password)
+    US->>DAO: trovaPerEmail(email)
+    DAO->>DB: SELECT ... FROM Utenti WHERE email = ?
+    DB-->>DAO: riga utente (hash)
+    DAO-->>US: UtenteConHash
+    US->>US: BCrypt.checkpw(password, hash)
+    alt credenziali valide
+        US-->>S: UtenteDTO
+        S-->>C: UtenteDTO
+        C->>C: Platform.runLater -> SessioneUtente.accedi + MainLayout
+    else credenziali errate
+        US-->>S: CredenzialiErrateException
+        S-->>C: CredenzialiErrateException
+        C->>C: mostra "Email o password non corretti"
+    end
