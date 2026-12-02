@@ -204,8 +204,7 @@ public class RicercaAvanzataController {
     private void aggiornaEtichettePrezzoReale() {
         double min = rangeSliderPrezzoReale.getLowValue();
         double max = rangeSliderPrezzoReale.getHighValue();
-        lblPrezzoRealeMin.setText(FasciaPrezzo.formattaIntervallo(min, min, simboloValuta)
-                .replace(" – ", ""));  // mostra solo il valore
+        lblPrezzoRealeMin.setText(formattaValore(min, simboloValuta));
         lblPrezzoRealeMax.setText(formattaValore(max, simboloValuta));
     }
 
