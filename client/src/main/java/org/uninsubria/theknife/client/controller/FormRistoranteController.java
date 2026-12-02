@@ -593,8 +593,8 @@ public class FormRistoranteController implements BackHandler {
                 return;
             }
 
-            telefono = telefono.replaceAll("\\s+", "");
-            if (!telefonoValido(telefono)) {
+            String telefonoPulito = telefono != null ? telefono.replaceAll("\\s+", "") : null;
+            if (!telefonoValido(telefonoPulito)) {
                 mostraMessaggio(
                         Alert.AlertType.WARNING,
                         "Numero di telefono non valido",
@@ -636,7 +636,7 @@ public class FormRistoranteController implements BackHandler {
                         consegna,
                         prenotazioneOnline,
                         ristorante.mediaStelle(),
-                        telefono,
+                        telefonoPulito,
                         sitoWeb,
                         descrizione
                 );
@@ -663,7 +663,7 @@ public class FormRistoranteController implements BackHandler {
                         consegna,
                         prenotazioneOnline,
                         null,               // Media stelle iniziale
-                        telefono,
+                        telefonoPulito,
                         sitoWeb,
                         descrizione
                 );
