@@ -46,14 +46,24 @@ public final class FasciaPrezzo {
                 ? 0 : normalizzata.codePointCount(0, normalizzata.length());
     }
 
-    /** Genera la fascia: {@code simboli("€", 2) → "€€"}. */
+    /**
+     * Genera la fascia: {@code simboli("€", 2) → "€€"}.
+     * Se il simbolo non è un singolo carattere di valuta (es. un codice ISO
+     * come "NGN") restituisce il simbolo con il livello in apice fittizio,
+     * ad esempio "NGN×2".  Non lancia mai eccezioni: in caso di parametri
+     * nulli o livello fuori range restituisce il fallback generico.
+     */
     public static String simboli(String simbolo, int livello) {
-        if (simbolo == null || simbolo.codePointCount(0, simbolo.length()) != 1
-                || Character.getType(simbolo.codePointAt(0)) != Character.CURRENCY_SYMBOL
-                || livello < 1 || livello > 4) {
-            throw new IllegalArgumentException("Simbolo o livello di prezzo non valido.");
+        if (simbolo == null || livello < 1 || livello > 4) {
+            return FALLBACK_SIMBOLO.repeat(Math.clamp(livello, 1, 4));
         }
-        return simbolo.repeat(livello);
+        // Simbolo singolo di valuta (€, $, £…) — ripetizione classica
+        if (simbolo.codePointCount(0, simbolo.length()) == 1
+                && Character.getType(simbolo.codePointAt(0)) == Character.CURRENCY_SYMBOL) {
+            return simbolo.repeat(livello);
+        }
+        // Codice ISO o altra stringa — suffisso numerico
+        return simbolo + "×" + livello;
     }
 
     /**

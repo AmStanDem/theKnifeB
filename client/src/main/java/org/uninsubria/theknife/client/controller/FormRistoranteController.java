@@ -163,6 +163,11 @@ public class FormRistoranteController implements BackHandler {
         // Modalità predefinita: creazione, sovrascrivibile con apriModifica.
         apriCreazione();
 
+        // Inizializza la combo fasce con il fallback generico, così
+        // il form non resta mai senza opzioni (es. se l'utente non ha
+        // ancora selezionato una località).
+        impostaFascePrezzo(FasciaPrezzo.FALLBACK_SIMBOLO);
+
         caricaTipologieCucina();
     }
 
