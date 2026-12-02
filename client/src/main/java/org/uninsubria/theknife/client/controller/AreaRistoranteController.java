@@ -42,6 +42,7 @@ import org.uninsubria.theknife.common.exceptions.OperazioneNonConsentitaExceptio
 import org.uninsubria.theknife.common.exceptions.RecensioneNonTrovataException;
 import org.uninsubria.theknife.common.exceptions.SistemaIndisponibileException;
 import org.uninsubria.theknife.common.rmi.SubscriptionTopic;
+import org.uninsubria.theknife.common.util.FasciaPrezzo;
 
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
@@ -629,21 +630,12 @@ public class AreaRistoranteController {
      * Formatta la fascia di prezzo per la visualizzazione, con intervallo reale.
      */
     private static String formattaPrezzoRistorante(RistoranteDTO ristorante) {
-        if (ristorante == null || ristorante.fasciaPrezzo() == null
-                || ristorante.fasciaPrezzo().isBlank()) {
+        if (ristorante == null) {
             return "N/D";
         }
-        String fascia = ristorante.fasciaPrezzo();
-        int livello = org.uninsubria.theknife.common.util.FasciaPrezzo.livello(fascia);
-        if (livello == 0) return "N/D";
-
-        // Estrae il simbolo dal primo code point della fascia
-        String simbolo = fascia.substring(0, fascia.offsetByCodePoints(0, 1));
-        var confini = org.uninsubria.theknife.common.util.FasciaPrezzo.confiniPerSimbolo(simbolo);
-        double[] intv = confini.intervallo(livello);
-        String intervallo = org.uninsubria.theknife.common.util.FasciaPrezzo
-                .formattaIntervallo(intv[0], intv[1], simbolo);
-        return fascia + "  ·  " + intervallo;
+        String formattata = FasciaPrezzo.formattaFascia(
+                ristorante.fasciaPrezzo(), ristorante.nazione());
+        return formattata != null ? formattata : "N/D";
     }
 
     private void aggiornaStatoPreferito() {
@@ -677,20 +669,8 @@ public class AreaRistoranteController {
                 : "Aggiungi ai preferiti");
     }
 
-    /**
-     * Visualizza una finestra di dialogo configurabile.
-     *
-     * @param tipo tipo dell'avviso
-     * @param titolo titolo della finestra
-     * @param messaggio contenuto da mostrare all'utente
-     */
     private void mostraMessaggio(Alert.AlertType tipo, String titolo, String messaggio) {
-        Alert avviso = new Alert(tipo);
-        SceneManager.impostaProprietario(avviso);
-        avviso.setTitle(titolo);
-        avviso.setHeaderText(null);
-        avviso.setContentText(messaggio);
-        avviso.showAndWait();
+        SceneManager.mostraMessaggio(tipo, titolo, messaggio);
     }
 
     // =========================================================

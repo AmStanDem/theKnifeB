@@ -108,7 +108,7 @@ public class CsvImporter {
     }
 
     private static boolean datiGiaPresenti() {
-        String sql = "SELECT EXISTS (SELECT 1 FROM RistorantiTheKnife OFFSET 10)";
+        String sql = "SELECT EXISTS (SELECT 1 FROM RistorantiTheKnife)";
         try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
@@ -340,12 +340,34 @@ public class CsvImporter {
     }
 
     /**
-     * Ripristina le fasce di prezzo mancanti per i ristoranti del dataset,
-     * recuperando il dato simbolico dalla colonna Price del CSV.
-     * Necessario per database migrati dalla versione con prezzo numerico,
-     * dove la migrazione V4 ha azzerato le fasce con prezzo_stimato = TRUE.
-     *
-     * @return numero di record aggiornati
+     * Informazioni essenziali per identificare un ristorante del dataset.
+     */
+    private record InfoRistoranteCsv(String nome, String indirizzo, String citta,
+                                      String nazione, double longitudine, double latitudine) {}
+
+    private static InfoRistoranteCsv estraiInfoBase(CSVRecord record) {
+        String[] localita = analizzaLocalita(record.get(2));
+        double lng = Double.parseDouble(pulisciStringa(record.get(5)));
+        double lat = Double.parseDouble(pulisciStringa(record.get(6)));
+        return new InfoRistoranteCsv(
+                pulisciStringa(record.get(0)),
+                pulisciStringa(record.get(1)),
+                localita[0], localita[1],
+                lng, lat);
+    }
+
+    private static void settaInfoBase(PreparedStatement stmt, int offset, InfoRistoranteCsv info)
+            throws SQLException {
+        stmt.setString(offset, info.nome());
+        stmt.setString(offset + 1, info.indirizzo());
+        stmt.setString(offset + 2, info.citta());
+        stmt.setString(offset + 3, info.nazione());
+        stmt.setString(offset + 4, String.valueOf(info.longitudine()));
+        stmt.setString(offset + 5, String.valueOf(info.latitudine()));
+    }
+
+    /**
+     * Ripristina le fasce di prezzo mancanti per i ristoranti del dataset.
      */
     private static int aggiornaFascePrezzoMancanti() {
         String sql = """
@@ -354,52 +376,21 @@ public class CsvImporter {
                 FROM Utenti u
                 WHERE r.id_gestore = u.id_utente
                   AND u.email LIKE 'dataset.manager.%@example.invalid'
-                  AND r.nome = ?
-                  AND r.indirizzo = ?
-                  AND LOWER(r.citta) = LOWER(?)
-                  AND LOWER(r.nazione) = LOWER(?)
+                  AND r.nome = ? AND r.indirizzo = ?
+                  AND LOWER(r.citta) = LOWER(?) AND LOWER(r.nazione) = LOWER(?)
                   AND ROUND(r.longitudine, 7) = ROUND(?::numeric, 7)
                   AND ROUND(r.latitudine, 7) = ROUND(?::numeric, 7)
                   AND r.fascia_prezzo IS NULL
                 """;
-        int aggiornati = 0;
-        int pending = 0;
-        try (InputStream is = CsvImporter.class.getResourceAsStream("/dataset/michelin_my_maps_clean.csv");
-             BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
-             CSVParser csv = CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).get().parse(reader);
-             Connection conn = DatabaseConfig.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            for (CSVRecord record : csv) {
-                if (record.size() < 7) {
-                    continue;
-                }
-                String fasciaPrezzo = FasciaPrezzo.normalizza(record.get(3));
-                if (fasciaPrezzo == null) {
-                    continue;
-                }
-                String[] localita = analizzaLocalita(record.get(2));
-                String city = localita[0];
-                String country = localita[1];
-                stmt.setString(1, fasciaPrezzo);
-                stmt.setString(2, pulisciStringa(record.get(0)));
-                stmt.setString(3, pulisciStringa(record.get(1)));
-                stmt.setString(4, city);
-                stmt.setString(5, country);
-                stmt.setString(6, pulisciStringa(record.get(5)));
-                stmt.setString(7, pulisciStringa(record.get(6)));
-                stmt.addBatch();
-                if (++pending >= BATCH_SIZE) {
-                    aggiornati += contaAggiornamenti(stmt.executeBatch());
-                    pending = 0;
-                }
-            }
-            if (pending > 0) {
-                aggiornati += contaAggiornamenti(stmt.executeBatch());
-            }
-        } catch (Exception e) {
-            throw new IllegalStateException("Impossibile aggiornare le fasce di prezzo dal dataset.", e);
-        }
-        return aggiornati;
+        return processaBatchCsv(sql, (stmt, record) -> {
+            if (record.size() < 7) return false;
+            String fasciaPrezzo = FasciaPrezzo.normalizza(record.get(3));
+            if (fasciaPrezzo == null) return false;
+            InfoRistoranteCsv info = estraiInfoBase(record);
+            stmt.setString(1, fasciaPrezzo);
+            settaInfoBase(stmt, 2, info);
+            return true;
+        }, "Impossibile aggiornare le fasce di prezzo dal dataset.");
     }
 
     private static String valoreDataset(CSVRecord record, int indice) {
@@ -418,34 +409,38 @@ public class CsvImporter {
                        OR r.sito_web IS DISTINCT FROM ?
                        OR r.descrizione IS DISTINCT FROM ?)
                 """;
-        int aggiornati = 0;
-        int pending = 0;
+        return processaBatchCsv(sql, (stmt, record) -> {
+            if (record.size() < 10) return false;
+            String tel = normalizzaTelefono(valoreDataset(record, 7));
+            String url = normalizzaUrl(valoreDataset(record, 9));
+            String desc = valoreDataset(record, 13);
+            InfoRistoranteCsv info = estraiInfoBase(record);
+            stmt.setString(1, tel);
+            stmt.setString(2, url);
+            stmt.setString(3, desc);
+            settaInfoBase(stmt, 4, info);
+            stmt.setString(10, tel);
+            stmt.setString(11, url);
+            stmt.setString(12, desc);
+            return true;
+        }, "Impossibile aggiornare i contatti dal dataset.");
+    }
+
+    @FunctionalInterface
+    private interface BatchPreparer {
+        boolean prepara(PreparedStatement stmt, CSVRecord record) throws Exception;
+    }
+
+    private static int processaBatchCsv(String sql, BatchPreparer preparer, String errorMsg) {
+        int aggiornati = 0, pending = 0;
         try (InputStream is = CsvImporter.class.getResourceAsStream("/dataset/michelin_my_maps_clean.csv");
              BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
              CSVParser csv = CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).get().parse(reader);
              Connection conn = DatabaseConfig.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             for (CSVRecord record : csv) {
-                if (record.size() < 10) {
-                    continue;
-                }
-                String[] localita = analizzaLocalita(record.get(2));
-                String city = localita[0];
-                String country = localita[1];
-                stmt.setString(1, normalizzaTelefono(valoreDataset(record, 7)));
-                stmt.setString(2, normalizzaUrl(valoreDataset(record, 9)));
-                stmt.setString(3, valoreDataset(record, 13));
-                stmt.setString(4, pulisciStringa(record.get(0)));
-                stmt.setString(5, pulisciStringa(record.get(1)));
-                stmt.setString(6, city);
-                stmt.setString(7, country);
-                stmt.setString(8, pulisciStringa(record.get(5)));
-                stmt.setString(9, pulisciStringa(record.get(6)));
-                stmt.setString(10, normalizzaTelefono(valoreDataset(record, 7)));
-                stmt.setString(11, normalizzaUrl(valoreDataset(record, 9)));
-                stmt.setString(12, valoreDataset(record, 13));
+                if (!preparer.prepara(stmt, record)) continue;
                 stmt.addBatch();
-
                 if (++pending >= BATCH_SIZE) {
                     aggiornati += contaAggiornamenti(stmt.executeBatch());
                     pending = 0;
@@ -455,7 +450,7 @@ public class CsvImporter {
                 aggiornati += contaAggiornamenti(stmt.executeBatch());
             }
         } catch (Exception e) {
-            throw new IllegalStateException("Impossibile aggiornare i contatti dal dataset.", e);
+            throw new IllegalStateException(errorMsg, e);
         }
         return aggiornati;
     }

@@ -341,19 +341,7 @@ public class ScriviRecensioneController {
         SceneManager.sostituisciScenaCorrente(actionEvent, destinazione);
     }
 
-    /**
-     * Visualizza una finestra di dialogo con il messaggio indicato.
-     *
-     * @param tipo tipo dell'avviso
-     * @param titolo titolo della finestra
-     * @param messaggio testo da mostrare all'utente
-     */
     private void mostraMessaggio(Alert.AlertType tipo, String titolo, String messaggio) {
-        Alert avviso = new Alert(tipo);
-        SceneManager.impostaProprietario(avviso);
-        avviso.setTitle(titolo);
-        avviso.setHeaderText(null);
-        avviso.setContentText(messaggio);
-        avviso.showAndWait();
+        SceneManager.mostraMessaggio(tipo, titolo, messaggio);
     }
 }

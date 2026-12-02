@@ -9,6 +9,7 @@ import org.uninsubria.theknife.common.dto.PaginaRistorantiDTO;
 import org.uninsubria.theknife.common.dto.RicercaRistorantiPaginaDTO;
 import org.uninsubria.theknife.common.dto.RiepilogoRecensioniDTO;
 import org.uninsubria.theknife.common.dto.RistoranteDTO;
+import org.uninsubria.theknife.common.util.FasciaPrezzo;
 import org.uninsubria.theknife.server.config.DatabaseConfig;
 
 import java.sql.*;
@@ -312,11 +313,11 @@ public class RistoranteDAO {
 
             if (isFasciaSpecificata(filtri.prezzoMin())) {
                 sql.append(" AND char_length(r.fascia_prezzo) >= ?");
-                parametri.add(org.uninsubria.theknife.common.util.FasciaPrezzo.livello(filtri.prezzoMin()));
+                parametri.add(FasciaPrezzo.livello(filtri.prezzoMin()));
             }
             if (isFasciaSpecificata(filtri.prezzoMax())) {
                 sql.append(" AND char_length(r.fascia_prezzo) <= ?");
-                parametri.add(org.uninsubria.theknife.common.util.FasciaPrezzo.livello(filtri.prezzoMax()));
+                parametri.add(FasciaPrezzo.livello(filtri.prezzoMax()));
             }
             if (filtri.consegna() != null && filtri.consegna()) {
                 sql.append(" AND r.delivery = TRUE");
@@ -407,11 +408,11 @@ public class RistoranteDAO {
 
         if (isFasciaSpecificata(richiesta.prezzoMin())) {
             sql.append(" AND char_length(r.fascia_prezzo) >= ?");
-            parametri.add(org.uninsubria.theknife.common.util.FasciaPrezzo.livello(richiesta.prezzoMin()));
+            parametri.add(FasciaPrezzo.livello(richiesta.prezzoMin()));
         }
         if (isFasciaSpecificata(richiesta.prezzoMax())) {
             sql.append(" AND char_length(r.fascia_prezzo) <= ?");
-            parametri.add(org.uninsubria.theknife.common.util.FasciaPrezzo.livello(richiesta.prezzoMax()));
+            parametri.add(FasciaPrezzo.livello(richiesta.prezzoMax()));
         }
         if (richiesta.consegna()) {
             sql.append(" AND r.delivery = TRUE");
@@ -457,7 +458,7 @@ public class RistoranteDAO {
         return new PaginaRistorantiDTO(risultati, ciSonoAltri);
     }
 
-    private String costruisciQueryBase() {
+    String costruisciQueryBase() {
         return "SELECT r.id_ristorante, r.nome, r.indirizzo, r.citta, r.nazione, r.latitudine, r.longitudine, " +
                 "r.fascia_prezzo, r.delivery, r.booking_online, r.telefono, r.sito_web, r.descrizione, " +
                 "COALESCE(rec_stat.media_stelle, 0.0) as media_stelle, " +
@@ -514,7 +515,7 @@ public class RistoranteDAO {
         }
     }
 
-    private RistoranteDTO mappaResultSetRistorante(ResultSet rs) throws SQLException {
+    RistoranteDTO mappaResultSetRistorante(ResultSet rs) throws SQLException {
         String stringaCucine = rs.getString("tipologie_cucina");
         List<String> tipologie = (stringaCucine != null && !stringaCucine.isBlank())
                 ? Arrays.asList(stringaCucine.split(","))
@@ -539,6 +540,6 @@ public class RistoranteDAO {
     }
 
     private static boolean isFasciaSpecificata(String fascia) {
-        return fascia != null && !org.uninsubria.theknife.common.util.FasciaPrezzo.QUALSIASI.equals(fascia);
+        return fascia != null && !FasciaPrezzo.QUALSIASI.equals(fascia);
     }
 }

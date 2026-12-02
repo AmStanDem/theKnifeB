@@ -66,18 +66,14 @@ public final class ServerConnection {
      * @throws NotBoundException se il servizio non è registrato sul registro indicato
      */
     public static ITheKnifeServer ottieniServer() throws RemoteException, NotBoundException {
-        while (true) {
-            PuntoAccesso corrente = puntoAccesso;
-            if (corrente.server() != null) {
-                return corrente.server();
-            }
-
-            Registry registro = LocateRegistry.getRegistry(corrente.host(), corrente.porta());
-            ITheKnifeServer stub = (ITheKnifeServer) registro.lookup(NOME_SERVIZIO);
-            if (puntoAccesso == corrente) {
-                puntoAccesso = new PuntoAccesso(corrente.host(), corrente.porta(), stub);
-                return stub;
-            }
+        PuntoAccesso corrente = puntoAccesso;
+        if (corrente.server() != null) {
+            return corrente.server();
         }
+
+        Registry registro = LocateRegistry.getRegistry(corrente.host(), corrente.porta());
+        ITheKnifeServer stub = (ITheKnifeServer) registro.lookup(NOME_SERVIZIO);
+        puntoAccesso = new PuntoAccesso(corrente.host(), corrente.porta(), stub);
+        return stub;
     }
 }

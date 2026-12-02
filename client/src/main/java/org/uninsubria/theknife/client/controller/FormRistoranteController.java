@@ -400,9 +400,6 @@ public class FormRistoranteController implements BackHandler {
         txtNome.setText(ristorante.nome());
         txtCitta.setText(ristorante.citta());
         txtNazione.setText(ristorante.nazione());
-        String simbolo = ristorante.fasciaPrezzo() == null ? "€"
-                : ristorante.fasciaPrezzo().substring(0, 1);
-        impostaFascePrezzo(simbolo);
         chkDelivery.setSelected(Boolean.TRUE.equals(ristorante.consegna()));
         chkBookingOnline.setSelected(Boolean.TRUE.equals(ristorante.prenotazioneOnline()));
 
@@ -415,32 +412,70 @@ public class FormRistoranteController implements BackHandler {
         txtDescrizione.setText(ristorante.descrizione() != null
                 ? ristorante.descrizione() : "");
 
+        // Ricava il codice nazione dal nome memorizzato, così il campo località
+        // viene ricostruito completo e la valuta corretta resta disponibile
+        // anche per i ristoranti salvati prima con il simbolo di fallback.
+        String codiceNazione = FasciaPrezzo.codiceNazioneDaNome(ristorante.nazione());
+
+        // 1. Imposta prima la località: il suo callback aggiorna città, nazione
+        //    e fascia prezzo. L'etichetta deve contenere tutti i componenti
+        //    per non "perdere pezzi" alla riapertura.
         if (ristorante.latitudine() != null && ristorante.longitudine() != null) {
+            String etichetta = componiEtichettaLuogo(
+                    ristorante.indirizzo(), ristorante.citta(), ristorante.nazione());
             txtIndirizzo.setLuogoSelezionato(new GeocodingService.Luogo(
-                    ristorante.indirizzo(),
+                    etichetta,
                     ristorante.indirizzo(),
                     ristorante.citta(),
                     ristorante.nazione(),
-                    null,
+                    codiceNazione,
                     ristorante.latitudine(),
                     ristorante.longitudine()
             ));
         } else {
             txtIndirizzo.setText(ristorante.indirizzo());
         }
-        comboFasciaPrezzo.setValue(ristorante.fasciaPrezzo());
+
+        // 2. Riapplica la fascia salvata: gli item della combo vengono
+        //    ricostruiti con il simbolo effettivo (es. €) ricavato dalla
+        //    nazione o dalla fascia stessa, ripristinando il livello scelto.
+        String fasciaSalvata = ristorante.fasciaPrezzo();
+        String simbolo = codiceNazione != null
+                ? FasciaPrezzo.simboloFasce(codiceNazione)
+                : (fasciaSalvata == null || fasciaSalvata.isBlank()
+                        ? FasciaPrezzo.FALLBACK_SIMBOLO
+                        : fasciaSalvata.substring(0, fasciaSalvata.offsetByCodePoints(0, 1)));
+        impostaFascePrezzo(simbolo);
+
+        int livelloSalvato = FasciaPrezzo.livello(fasciaSalvata);
+        comboFasciaPrezzo.setValue(
+                FasciaPrezzo.simboli(simbolo, livelloSalvato >= 1 ? livelloSalvato : 1));
+    }
+
+    /**
+     * Costruisce l'etichetta visualizzata nel campo località a partire dai
+     * componenti memorizzati, evitando duplicazioni quando coincidono.
+     */
+    private static String componiEtichettaLuogo(String indirizzo, String citta, String nazione) {
+        return java.util.stream.Stream.of(indirizzo, citta, nazione)
+                .filter(valore -> valore != null && !valore.isBlank())
+                .distinct()
+                .collect(java.util.stream.Collectors.joining(", "));
     }
 
     private void impostaFascePrezzo(String simbolo) {
+        // Conserva la fascia (livello) selezionata prima di cambiare valuta,
+        // così passando da un simbolo di fallback alla valuta reale (es. €)
+        // il valore resta coerente invece di rimanere agganciato al vecchio simbolo.
+        int livelloCorrente = FasciaPrezzo.livello(comboFasciaPrezzo.getValue());
         comboFasciaPrezzo.getItems().setAll(
                 FasciaPrezzo.simboli(simbolo, 1),
                 FasciaPrezzo.simboli(simbolo, 2),
                 FasciaPrezzo.simboli(simbolo, 3),
                 FasciaPrezzo.simboli(simbolo, 4)
         );
-        if (comboFasciaPrezzo.getValue() == null) {
-            comboFasciaPrezzo.setValue(comboFasciaPrezzo.getItems().getFirst());
-        }
+        int livello = (livelloCorrente >= 1 && livelloCorrente <= 4) ? livelloCorrente : 1;
+        comboFasciaPrezzo.setValue(comboFasciaPrezzo.getItems().get(livello - 1));
     }
 
     /**
@@ -683,8 +718,29 @@ public class FormRistoranteController implements BackHandler {
 
             tornaAiMieiRistoranti(evento);
 
-        } catch (RemoteException | NotBoundException | OperazioneNonConsentitaException
-                 | DatiMancantiException | SistemaIndisponibileException e) {
+        } catch (OperazioneNonConsentitaException e) {
+            // Il ristorante è stato eliminato (o non appartiene più al gestore)
+            // da un altro client: non è un problema di rete.
+            System.err.println("[RESTAURANT_FORM_ERROR] Ristorante non più modificabile: "
+                    + e.getMessage());
+            mostraMessaggio(
+                    Alert.AlertType.WARNING,
+                    "Ristorante non più disponibile",
+                    "Il ristorante non esiste più o non ti appartiene: "
+                            + "potrebbe essere stato eliminato da un altro dispositivo. "
+                            + "Torna alla dashboard per ricaricare l'elenco aggiornato."
+            );
+            tornaAiMieiRistoranti(evento);
+
+        } catch (DatiMancantiException e) {
+            System.err.println("[RESTAURANT_FORM_ERROR] Dati non validi: " + e.getMessage());
+            mostraMessaggio(
+                    Alert.AlertType.WARNING,
+                    "Dati non validi",
+                    e.getMessage()
+            );
+
+        } catch (RemoteException | NotBoundException | SistemaIndisponibileException e) {
             System.err.println("[RESTAURANT_FORM_ERROR] Impossibile salvare il ristorante: "
                     + e.getMessage());
             mostraMessaggio(
@@ -781,22 +837,37 @@ public class FormRistoranteController implements BackHandler {
 
             return true;
 
-        } catch (RemoteException | NotBoundException
-                 | OperazioneNonConsentitaException
-                 | RistoranteNonTrovatoException
-                 | SistemaIndisponibileException e) {
+        } catch (RistoranteNonTrovatoException e) {
+            // Il ristorante è già stato eliminato da un altro client.
+            System.err.println("[RESTAURANT_FORM_ERROR] Ristorante non trovato: " + e.getMessage());
+            mostraMessaggio(
+                    Alert.AlertType.WARNING,
+                    "Ristorante non disponibile",
+                    "Il ristorante è già stato eliminato o non esiste più. "
+                            + "L'elenco verrà aggiornato."
+            );
+            return true;
+        } catch (OperazioneNonConsentitaException e) {
+            System.err.println(
+                    "[RESTAURANT_FORM_ERROR] Operazione non consentita: " + e.getMessage());
+            mostraMessaggio(
+                    Alert.AlertType.WARNING,
+                    "Operazione non consentita",
+                    "Il ristorante non è stato eliminato: non ti appartiene "
+                            + "o non è più disponibile."
+            );
+            return false;
 
+        } catch (RemoteException | NotBoundException | SistemaIndisponibileException e) {
             System.err.println(
                     "[RESTAURANT_FORM_ERROR] Impossibile eliminare il ristorante: "
                             + e.getMessage()
             );
-
             mostraMessaggio(
                     Alert.AlertType.ERROR,
-                    "Errore durante l'eliminazione",
+                    "Errore di connessione",
                     "Il ristorante non è stato eliminato. Verifica la connessione e riprova."
             );
-
             return false;
         }
     }
@@ -827,6 +898,7 @@ public class FormRistoranteController implements BackHandler {
         );
     }
 
+
     /**
      * Visualizza una finestra di dialogo con il messaggio indicato.
      *
@@ -834,17 +906,8 @@ public class FormRistoranteController implements BackHandler {
      * @param titolo    titolo della finestra di dialogo
      * @param contenuto testo informativo da presentare all'utente
      */
-    private void mostraMessaggio(
-            Alert.AlertType alertType,
-            String titolo,
-            String contenuto
-    ) {
-        Alert avviso = new Alert(alertType);
-        SceneManager.impostaProprietario(avviso);
-        avviso.setTitle(titolo);
-        avviso.setHeaderText(null);
-        avviso.setContentText(contenuto);
-        avviso.showAndWait();
+    private void mostraMessaggio(Alert.AlertType alertType, String titolo, String contenuto) {
+        SceneManager.mostraMessaggio(alertType, titolo, contenuto);
     }
 
     /**

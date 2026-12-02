@@ -14,7 +14,6 @@ import org.uninsubria.theknife.client.util.RistoranteSelezionato;
 import org.uninsubria.theknife.client.util.SceneManager;
 import org.uninsubria.theknife.common.dto.RistoranteDTO;
 import org.uninsubria.theknife.common.util.FasciaPrezzo;
-import org.uninsubria.theknife.common.util.FasciaPrezzo.ConfiniPrezzo;
 
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -62,7 +61,7 @@ public class RistoranteItemController {
         }
         ratingValueLabel.setText(formattaRating(ristorante.mediaStelle()));
         CuisineTags.popola(cuisineTags, ristorante.tipologieCucina());
-        metaLabel.setText(formattaMeta(ristorante.fasciaPrezzo()));
+        metaLabel.setText(formattaMeta(ristorante));
 
         aggiornaTag(deliveryTag, Boolean.TRUE.equals(ristorante.consegna()));
         aggiornaTag(bookingTag, Boolean.TRUE.equals(ristorante.prenotazioneOnline()));
@@ -133,19 +132,16 @@ public class RistoranteItemController {
 
     /**
      * Formatta la fascia simbolica di prezzo con l'intervallo reale corrispondente.
+     * <p>
+     * Se la fascia memorizzata usa il simbolo di fallback {@code ¤} (dato
+     * storico salvato prima della correzione), il simbolo effettivo viene
+     * ricavato dalla nazione del ristorante, evitando di mostrare una valuta
+     * generica al posto di quella reale.
+     * </p>
      */
-    private String formattaMeta(String fasciaPrezzo) {
-        if (fasciaPrezzo == null || fasciaPrezzo.isBlank()) {
-            return "Prezzo n.d.";
-        }
-        int livello = FasciaPrezzo.livello(fasciaPrezzo);
-        if (livello == 0) {
-            return "Prezzo n.d.";
-        }
-        String simbolo = fasciaPrezzo.substring(0,
-                fasciaPrezzo.offsetByCodePoints(0, 1));
-        ConfiniPrezzo confini = FasciaPrezzo.confiniPerSimbolo(simbolo);
-        double[] intv = confini.intervallo(livello);
-        return fasciaPrezzo + "  ·  " + FasciaPrezzo.formattaIntervallo(intv[0], intv[1], simbolo);
+    private String formattaMeta(RistoranteDTO ristorante) {
+        String formattata = FasciaPrezzo.formattaFascia(
+                ristorante.fasciaPrezzo(), ristorante.nazione());
+        return formattata != null ? formattata : "Prezzo n.d.";
     }
 }

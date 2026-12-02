@@ -1,6 +1,7 @@
 package org.uninsubria.theknife.common.util;
 
 import java.util.Currency;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
@@ -122,6 +123,59 @@ public final class FasciaPrezzo {
     }
 
     /**
+     * Varianti di nome non prodotte da {@link Locale} ma frequenti nei dati
+     * esterni (Nominatim, dataset Michelin).
+     */
+    private static final Map<String, String> ALIAS_NAZIONE = Map.of(
+            "stati uniti d'america", "US",
+            "usa", "US",
+            "gran bretagna", "GB",
+            "repubblica ceca", "CZ",
+            "emirati arabi", "AE",
+            "corea", "KR",
+            "russia", "RU",
+            "vietnam", "VN");
+
+    /**
+     * Mappa dei nomi di nazione (in italiano e in inglese) verso il codice
+     * ISO 3166-1 alpha-2, costruita una sola volta a partire da {@link Locale}.
+     * Serve per ricavare il codice quando è disponibile solo il nome della
+     * nazione (es. dai ristoranti già memorizzati senza codice).
+     */
+    private static final Map<String, String> CODICI_PER_NOME = costruisciMappaCodiciNazione();
+
+    private static Map<String, String> costruisciMappaCodiciNazione() {
+        Map<String, String> mappa = new HashMap<>();
+        ALIAS_NAZIONE.forEach((nome, codice) ->
+                mappa.put(nome, codice.toLowerCase(Locale.ROOT)));
+        for (String codice : Locale.getISOCountries()) {
+            Locale nazione = Locale.of("", codice);
+            for (Locale lingua : new Locale[]{Locale.ITALY, Locale.ENGLISH}) {
+                String nome = nazione.getDisplayCountry(lingua);
+                if (nome != null && !nome.isBlank()) {
+                    mappa.putIfAbsent(nome.trim().toLowerCase(Locale.ROOT), codice);
+                }
+            }
+        }
+        return Map.copyOf(mappa);
+    }
+
+    /**
+     * Ricava il codice ISO 3166-1 alpha-2 della nazione a partire dal suo nome
+     * (in italiano o in inglese). Restituisce {@code null} se non riconosciuto.
+     *
+     * @param nomeNazione nome della nazione (es. "Italia", "Italy")
+     * @return codice nazione in minuscolo, oppure {@code null}
+     */
+    public static String codiceNazioneDaNome(String nomeNazione) {
+        if (nomeNazione == null || nomeNazione.isBlank()) {
+            return null;
+        }
+        String codice = CODICI_PER_NOME.get(nomeNazione.trim().toLowerCase(Locale.ROOT));
+        return codice == null ? null : codice.toLowerCase(Locale.ROOT);
+    }
+
+    /**
      * Restituisce una chiave univoca di valuta per la nazione, che tiene
      * conto dei Paesi con lo stesso simbolo ma soglie diverse (Giappone:
      * {@code "¥JP"}, Cina: {@code "¥CN"}). Per la formattazione usa questo.
@@ -140,7 +194,7 @@ public final class FasciaPrezzo {
                 case "GBP" -> "£";
                 case "JPY" -> "¥JP";
                 case "CNY" -> "¥CN";
-                case "KRW" -> "���";
+                case "KRW" -> "₩";
                 case "THB" -> "฿";
                 case "VND" -> "₫";
                 case "TRY" -> "₺";
@@ -329,6 +383,45 @@ public final class FasciaPrezzo {
      */
     public static String formattaIntervallo(double min, double max, String simboloVisuale) {
         return formatoIntervallo(min, max, simboloVisuale);
+    }
+
+    /**
+     * Restituisce il simbolo di valuta effettivo della fascia, correggendo il
+     * simbolo di fallback {@code ¤} con quello ricavato dal nome della nazione
+     * (utile per i ristoranti salvati senza codice nazione).
+     */
+    public static String simboloEffettivo(String fasciaPrezzo, String nomeNazione) {
+        String simbolo = simboloVisuale(fasciaPrezzo);
+        if (FALLBACK_SIMBOLO.equals(simbolo)) {
+            String codice = codiceNazioneDaNome(nomeNazione);
+            if (codice != null) {
+                return simboloFasce(codice);
+            }
+        }
+        return simbolo;
+    }
+
+    /**
+     * Formatta fascia e intervallo di prezzo per la UI, ricavando la valuta
+     * effettiva dalla nazione del ristorante.
+     * Esempio: {@code "€€  ·  15 – 35 €"}.
+     *
+     * @param fasciaPrezzo fascia simbolica memorizzata (es. "€€")
+     * @param nomeNazione nome della nazione del ristorante
+     * @return stringa formattata, oppure {@code null} se la fascia non è valida
+     */
+    public static String formattaFascia(String fasciaPrezzo, String nomeNazione) {
+        if (fasciaPrezzo == null || fasciaPrezzo.isBlank()) {
+            return null;
+        }
+        int livello = livello(fasciaPrezzo);
+        if (livello == 0) {
+            return null;
+        }
+        String simbolo = simboloEffettivo(fasciaPrezzo, nomeNazione);
+        ConfiniPrezzo confini = confiniPerSimbolo(simbolo);
+        double[] intv = confini.intervallo(livello);
+        return simboli(simbolo, livello) + "  ·  " + formatoIntervallo(intv[0], intv[1], simbolo);
     }
 
     private static String formatoIntervallo(double min, double max, String simbolo) {

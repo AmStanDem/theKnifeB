@@ -64,15 +64,8 @@ public class RistoranteService {
                 FasciaPrezzo.livello(ristorante.fasciaPrezzo()) == 0) {
             throw new DatiMancantiException("Campi obbligatori mancanti o fascia prezzo non valida.");
         }
+        validaCoordinate(ristorante.latitudine(), ristorante.longitudine());
 
-        if (ristorante.latitudine() == null || !Double.isFinite(ristorante.latitudine())
-                || ristorante.latitudine() < -90 || ristorante.latitudine() > 90
-                || ristorante.longitudine() == null || !Double.isFinite(ristorante.longitudine())
-                || ristorante.longitudine() < -180 || ristorante.longitudine() > 180) {
-            throw new DatiMancantiException("Seleziona un luogo valido con coordinate geografiche corrette.");
-        }
-
-        // Validazione della relazione Molti-a-Molti introdotta
         if (ristorante.tipologieCucina() == null || ristorante.tipologieCucina().isEmpty()) {
             throw new DatiMancantiException("È necessario specificare almeno una tipologia di cucina.");
         }
@@ -124,18 +117,15 @@ public class RistoranteService {
         }
     }
 
-    private void validaDatiModifica(RistoranteDTO ristorante) throws DatiMancantiException {
+    private static void validaDatiModifica(RistoranteDTO ristorante) throws DatiMancantiException {
         if (ristorante.nome() == null || ristorante.nome().isBlank()
                 || ristorante.indirizzo() == null || ristorante.indirizzo().isBlank()
                 || ristorante.citta() == null || ristorante.citta().isBlank()
                 || ristorante.nazione() == null || ristorante.nazione().isBlank()
-                || FasciaPrezzo.livello(ristorante.fasciaPrezzo()) == 0
-                || ristorante.latitudine() == null || !Double.isFinite(ristorante.latitudine())
-                || ristorante.latitudine() < -90 || ristorante.latitudine() > 90
-                || ristorante.longitudine() == null || !Double.isFinite(ristorante.longitudine())
-                || ristorante.longitudine() < -180 || ristorante.longitudine() > 180) {
+                || FasciaPrezzo.livello(ristorante.fasciaPrezzo()) == 0) {
             throw new DatiMancantiException("Dati del ristorante mancanti o non validi.");
         }
+        validaCoordinate(ristorante.latitudine(), ristorante.longitudine());
         if (ristorante.tipologieCucina() == null || ristorante.tipologieCucina().isEmpty()) {
             throw new DatiMancantiException("È necessario specificare almeno una tipologia di cucina.");
         }
@@ -258,7 +248,15 @@ public class RistoranteService {
         }
     }
 
-    private SistemaIndisponibileException erroreDatabase(String operation, SQLException cause) {        System.err.println("[DAO_ERROR] Errore durante " + operation + ": " + cause.getMessage());
+    private static void validaCoordinate(Double latitudine, Double longitudine) throws DatiMancantiException {
+        if (latitudine == null || !Double.isFinite(latitudine) || latitudine < -90 || latitudine > 90
+                || longitudine == null || !Double.isFinite(longitudine) || longitudine < -180 || longitudine > 180) {
+            throw new DatiMancantiException("Seleziona un luogo valido con coordinate geografiche corrette.");
+        }
+    }
+
+    private static SistemaIndisponibileException erroreDatabase(String operation, SQLException cause) {
+        System.err.println("[DAO_ERROR] Errore durante " + operation + ": " + cause.getMessage());
         return new SistemaIndisponibileException(cause);
     }
 

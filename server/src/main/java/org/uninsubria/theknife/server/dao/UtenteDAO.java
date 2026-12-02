@@ -79,39 +79,19 @@ public class UtenteDAO {
         }
     }
 
+    private static final String UTENTE_COLUMNS =
+            "id_utente, email, password, nome, cognome, data_nascita, domicilio, ruolo";
+
     /**
      * Cerca un utente tramite indirizzo email.
-     *
-     * @param email indirizzo email da cercare
-     * @return dati dell'utente e hash della password, oppure {@code null} se non trovato
-     * @throws SQLException se si verifica un errore durante l'accesso al database
      */
     public UtenteConHash trovaPerEmail(String email) throws SQLException {
-        String sql = "SELECT id_utente, email, password, nome, cognome, data_nascita, domicilio, ruolo FROM Utenti WHERE email = ?";
-
+        String sql = "SELECT " + UTENTE_COLUMNS + " FROM Utenti WHERE email = ?";
         try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
             stmt.setString(1, email);
-
             try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    Date dateNascita = rs.getDate("data_nascita");
-                    LocalDate localDateNascita = dateNascita != null ? dateNascita.toLocalDate() : null;
-
-                    UtenteDTO dto = new UtenteDTO(
-                            rs.getInt("id_utente"),
-                            rs.getString("nome"),
-                            rs.getString("cognome"),
-                            rs.getString("email"),
-                            localDateNascita,
-                            rs.getString("domicilio"),
-                            RuoloUtente.valueOf(rs.getString("ruolo").toUpperCase())
-                    );
-
-                    // ATTENZIONE: La colonna nel DB si chiama 'password', non 'password_hash'
-                    return new UtenteConHash(dto, rs.getString("password"));
-                }
+                if (rs.next()) return mappaUtenteConHash(rs);
             }
         }
         return null;
@@ -119,35 +99,31 @@ public class UtenteDAO {
 
     /**
      * Cerca un utente tramite identificativo.
-     *
-     * @param idUtente identificativo dell'utente
-     * @return dati dell'utente e hash della password, oppure {@code null} se non trovato
-     * @throws SQLException se si verifica un errore durante l'accesso al database
      */
     public UtenteConHash trovaPerId(Integer idUtente) throws SQLException {
-        String sql = "SELECT id_utente, email, password, nome, cognome, data_nascita, domicilio, ruolo "
-                + "FROM Utenti WHERE id_utente = ?";
-
+        String sql = "SELECT " + UTENTE_COLUMNS + " FROM Utenti WHERE id_utente = ?";
         try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, idUtente);
             try (ResultSet rs = stmt.executeQuery()) {
-                if (!rs.next()) {
-                    return null;
-                }
-                Date dataNascita = rs.getDate("data_nascita");
-                UtenteDTO dto = new UtenteDTO(
-                        rs.getInt("id_utente"),
-                        rs.getString("nome"),
-                        rs.getString("cognome"),
-                        rs.getString("email"),
-                        dataNascita == null ? null : dataNascita.toLocalDate(),
-                        rs.getString("domicilio"),
-                        RuoloUtente.valueOf(rs.getString("ruolo").toUpperCase())
-                );
-                return new UtenteConHash(dto, rs.getString("password"));
+                if (rs.next()) return mappaUtenteConHash(rs);
             }
         }
+        return null;
+    }
+
+    private UtenteConHash mappaUtenteConHash(ResultSet rs) throws SQLException {
+        Date dataNascita = rs.getDate("data_nascita");
+        UtenteDTO dto = new UtenteDTO(
+                rs.getInt("id_utente"),
+                rs.getString("nome"),
+                rs.getString("cognome"),
+                rs.getString("email"),
+                dataNascita == null ? null : dataNascita.toLocalDate(),
+                rs.getString("domicilio"),
+                RuoloUtente.valueOf(rs.getString("ruolo").toUpperCase())
+        );
+        return new UtenteConHash(dto, rs.getString("password"));
     }
 
     /**

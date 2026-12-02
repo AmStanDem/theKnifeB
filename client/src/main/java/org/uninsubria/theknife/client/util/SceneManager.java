@@ -495,4 +495,18 @@ public class SceneManager {
             scena.getStylesheets().add(SceneManager.class.getResource(CSS_GLOBALE).toExternalForm());
         }
     }
+
+    /**
+     * Convenience method to show an alert dialog. Used by controllers
+     * to avoid duplicating the same boilerplate.
+     */
+    public static void mostraMessaggio(javafx.scene.control.Alert.AlertType tipo,
+                                        String titolo, String messaggio) {
+        javafx.scene.control.Alert avviso = new javafx.scene.control.Alert(tipo);
+        impostaProprietario(avviso);
+        avviso.setTitle(titolo);
+        avviso.setHeaderText(null);
+        avviso.setContentText(messaggio);
+        avviso.showAndWait();
+    }
 }

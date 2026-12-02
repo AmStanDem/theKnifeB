@@ -120,6 +120,10 @@ public class UtenteService {
             throw new DatiMancantiException("Tutti i campi (incluso il domicilio) sono obbligatori per la registrazione.");
         }
 
+        if (!passwordSoddisfaRequisiti(passwordInChiaro)) {
+            throw new DatiMancantiException("La password non soddisfa i requisiti di sicurezza.");
+        }
+
         LocalDate dataCorrente = ottieniDataCorrente();
 
         if (nuovoUtente.dataNascita() != null) {
@@ -244,5 +248,21 @@ public class UtenteService {
             System.err.println("[DAO_ERROR] Errore durante l'aggiornamento dell'account: " + e.getMessage());
             throw new SistemaIndisponibileException(e);
         }
+    }
+
+    /**
+     * Verifica che la password rispetti i requisiti minimi di sicurezza,
+     * allineati con la validazione lato client.
+     */
+    private static boolean passwordSoddisfaRequisiti(String password) {
+        if (password == null || password.length() < 8 || password.length() > 64
+                || password.contains(" ")
+                || !password.matches(".*[a-z].*")
+                || !password.matches(".*[A-Z].*")
+                || !password.matches(".*\\d.*")
+                || !password.matches(".*[^A-Za-z0-9].*")) {
+            return false;
+        }
+        return true;
     }
 }
