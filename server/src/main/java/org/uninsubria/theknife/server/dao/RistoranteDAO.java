@@ -9,7 +9,7 @@ import org.uninsubria.theknife.common.dto.PaginaRistorantiDTO;
 import org.uninsubria.theknife.common.dto.RicercaRistorantiPaginaDTO;
 import org.uninsubria.theknife.common.dto.RiepilogoRecensioniDTO;
 import org.uninsubria.theknife.common.dto.RistoranteDTO;
-import org.uninsubria.theknife.common.util.FasciaPrezzo;
+import org.uninsubria.theknife.server.utils.FasciaPrezzoServer;
 import org.uninsubria.theknife.server.config.DatabaseConfig;
 
 import java.sql.*;
@@ -313,11 +313,11 @@ public class RistoranteDAO {
 
             if (isFasciaSpecificata(filtri.prezzoMin())) {
                 sql.append(" AND char_length(r.fascia_prezzo) >= ?");
-                parametri.add(FasciaPrezzo.livello(filtri.prezzoMin()));
+                parametri.add(FasciaPrezzoServer.livello(filtri.prezzoMin()));
             }
             if (isFasciaSpecificata(filtri.prezzoMax())) {
                 sql.append(" AND char_length(r.fascia_prezzo) <= ?");
-                parametri.add(FasciaPrezzo.livello(filtri.prezzoMax()));
+                parametri.add(FasciaPrezzoServer.livello(filtri.prezzoMax()));
             }
             if (filtri.consegna() != null && filtri.consegna()) {
                 sql.append(" AND r.delivery = TRUE");
@@ -408,11 +408,11 @@ public class RistoranteDAO {
 
         if (isFasciaSpecificata(richiesta.prezzoMin())) {
             sql.append(" AND char_length(r.fascia_prezzo) >= ?");
-            parametri.add(FasciaPrezzo.livello(richiesta.prezzoMin()));
+            parametri.add(FasciaPrezzoServer.livello(richiesta.prezzoMin()));
         }
         if (isFasciaSpecificata(richiesta.prezzoMax())) {
             sql.append(" AND char_length(r.fascia_prezzo) <= ?");
-            parametri.add(FasciaPrezzo.livello(richiesta.prezzoMax()));
+            parametri.add(FasciaPrezzoServer.livello(richiesta.prezzoMax()));
         }
         if (richiesta.consegna()) {
             sql.append(" AND r.delivery = TRUE");
@@ -540,6 +540,6 @@ public class RistoranteDAO {
     }
 
     private static boolean isFasciaSpecificata(String fascia) {
-        return fascia != null && !FasciaPrezzo.QUALSIASI.equals(fascia);
+        return fascia != null && !FasciaPrezzoServer.QUALSIASI.equals(fascia);
     }
 }

@@ -25,7 +25,7 @@ import org.uninsubria.theknife.common.dto.PaginaRistorantiDTO;
 import org.uninsubria.theknife.common.dto.RicercaRistorantiPaginaDTO;
 import org.uninsubria.theknife.common.dto.RistoranteDTO;
 import org.uninsubria.theknife.common.exceptions.SistemaIndisponibileException;
-import org.uninsubria.theknife.common.util.FasciaPrezzo;
+import org.uninsubria.theknife.client.util.FasciaPrezzo;
 import org.uninsubria.theknife.common.rmi.ITheKnifeServer;
 import org.uninsubria.theknife.common.rmi.SubscriptionTopic;
 

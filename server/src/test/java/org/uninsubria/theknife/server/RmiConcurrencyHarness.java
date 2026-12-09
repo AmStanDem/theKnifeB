@@ -7,7 +7,7 @@ import org.uninsubria.theknife.common.dto.RecensioneDTO;
 import org.uninsubria.theknife.common.exceptions.AzioneDuplicataException;
 import org.uninsubria.theknife.common.exceptions.ModificaObsoletaException;
 import org.uninsubria.theknife.common.rmi.ITheKnifeServer;
-import org.uninsubria.theknife.common.util.FasciaPrezzo;
+import org.uninsubria.theknife.server.utils.FasciaPrezzoServer;
 
 import java.rmi.registry.LocateRegistry;
 import java.sql.Connection;
@@ -84,12 +84,12 @@ public final class RmiConcurrencyHarness {
     }
 
     private static void verificaFascePrezzo() {
-        if (FasciaPrezzo.livello("$") != 1
-                || FasciaPrezzo.livello("¥¥¥") != 3
-                || FasciaPrezzo.livello("€€€€") != 4
-                || FasciaPrezzo.livello("*") != 0
-                || FasciaPrezzo.normalizza("€$") != null
-                || !"₹₹".equals(FasciaPrezzo.simboli("₹", 2))) {
+        if (FasciaPrezzoServer.livello("$") != 1
+                || FasciaPrezzoServer.livello("¥¥¥") != 3
+                || FasciaPrezzoServer.livello("€€€€") != 4
+                || FasciaPrezzoServer.livello("*") != 0
+                || FasciaPrezzoServer.normalizza("€$") != null
+                || !"₹₹".equals(FasciaPrezzoServer.simboli("₹", 2))) {
             throw new AssertionError("La normalizzazione delle fasce simboliche non è coerente.");
         }
     }

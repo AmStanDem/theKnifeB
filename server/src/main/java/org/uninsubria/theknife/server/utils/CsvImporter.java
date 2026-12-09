@@ -9,7 +9,6 @@ import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 import org.mindrot.jbcrypt.BCrypt;
 import org.uninsubria.theknife.server.config.DatabaseConfig;
-import org.uninsubria.theknife.common.util.FasciaPrezzo;
 
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -194,7 +193,7 @@ public class CsvImporter {
                     String rawCuisines = pulisciStringa(record.get(4));
                     double longitude = Double.parseDouble(pulisciStringa(record.get(5)));
                     double latitude = Double.parseDouble(pulisciStringa(record.get(6)));
-                    String fasciaPrezzo = FasciaPrezzo.normalizza(record.get(3));
+                    String fasciaPrezzo = FasciaPrezzoServer.normalizza(record.get(3));
 
                     if (!Double.isFinite(latitude) || !Double.isFinite(longitude)
                             || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
@@ -398,7 +397,7 @@ public class CsvImporter {
                 """;
         return processaBatchCsv(sql, (stmt, record) -> {
             if (record.size() < 7) return false;
-            String fasciaPrezzo = FasciaPrezzo.normalizza(record.get(3));
+            String fasciaPrezzo = FasciaPrezzoServer.normalizza(record.get(3));
             if (fasciaPrezzo == null) return false;
             InfoRistoranteCsv info = estraiInfoBase(record);
             stmt.setString(1, fasciaPrezzo);

@@ -10,7 +10,7 @@ import org.uninsubria.theknife.common.dto.PaginaRistorantiDTO;
 import org.uninsubria.theknife.common.dto.RicercaRistorantiPaginaDTO;
 import org.uninsubria.theknife.common.dto.RiepilogoRecensioniDTO;
 import org.uninsubria.theknife.common.dto.RistoranteDTO;
-import org.uninsubria.theknife.common.util.FasciaPrezzo;
+import org.uninsubria.theknife.server.utils.FasciaPrezzoServer;
 import org.uninsubria.theknife.common.exceptions.DatiMancantiException;
 import org.uninsubria.theknife.common.exceptions.OperazioneNonConsentitaException;
 import org.uninsubria.theknife.common.exceptions.RistoranteNonTrovatoException;
@@ -61,7 +61,7 @@ public class RistoranteService {
                 ristorante.indirizzo() == null || ristorante.indirizzo().trim().isEmpty() ||
                 ristorante.citta() == null || ristorante.citta().trim().isEmpty() ||
                 ristorante.nazione() == null || ristorante.nazione().trim().isEmpty() ||
-                FasciaPrezzo.livello(ristorante.fasciaPrezzo()) == 0) {
+                FasciaPrezzoServer.livello(ristorante.fasciaPrezzo()) == 0) {
             throw new DatiMancantiException("Campi obbligatori mancanti o fascia prezzo non valida.");
         }
         validaCoordinate(ristorante.latitudine(), ristorante.longitudine());
@@ -122,7 +122,7 @@ public class RistoranteService {
                 || ristorante.indirizzo() == null || ristorante.indirizzo().isBlank()
                 || ristorante.citta() == null || ristorante.citta().isBlank()
                 || ristorante.nazione() == null || ristorante.nazione().isBlank()
-                || FasciaPrezzo.livello(ristorante.fasciaPrezzo()) == 0) {
+                || FasciaPrezzoServer.livello(ristorante.fasciaPrezzo()) == 0) {
             throw new DatiMancantiException("Dati del ristorante mancanti o non validi.");
         }
         validaCoordinate(ristorante.latitudine(), ristorante.longitudine());

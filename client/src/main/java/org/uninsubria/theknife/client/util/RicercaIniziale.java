@@ -4,7 +4,6 @@
  */
 package org.uninsubria.theknife.client.util;
 
-import org.uninsubria.theknife.common.util.FasciaPrezzo;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;

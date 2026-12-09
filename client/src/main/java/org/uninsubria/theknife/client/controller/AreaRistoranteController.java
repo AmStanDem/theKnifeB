@@ -42,7 +42,7 @@ import org.uninsubria.theknife.common.exceptions.OperazioneNonConsentitaExceptio
 import org.uninsubria.theknife.common.exceptions.RecensioneNonTrovataException;
 import org.uninsubria.theknife.common.exceptions.SistemaIndisponibileException;
 import org.uninsubria.theknife.common.rmi.SubscriptionTopic;
-import org.uninsubria.theknife.common.util.FasciaPrezzo;
+import org.uninsubria.theknife.client.util.FasciaPrezzo;
 
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;

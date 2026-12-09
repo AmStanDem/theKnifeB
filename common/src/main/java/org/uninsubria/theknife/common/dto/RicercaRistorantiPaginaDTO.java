@@ -7,7 +7,6 @@ package org.uninsubria.theknife.common.dto;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
-import org.uninsubria.theknife.common.util.FasciaPrezzo;
 
 /**
  * Parametri di una ricerca paginata di ristoranti.
@@ -55,10 +54,9 @@ public record RicercaRistorantiPaginaDTO(
 
         localita = localita == null ? "" : localita.trim();
         tipologieCucina = tipologieCucina == null ? List.of() : List.copyOf(tipologieCucina);
-        int livelloMin = FasciaPrezzo.livello(prezzoMin);
-        int livelloMax = FasciaPrezzo.livello(prezzoMax);
-        if ((prezzoMin != null && livelloMin == 0 && !FasciaPrezzo.QUALSIASI.equals(prezzoMin))
-                || (prezzoMax != null && livelloMax == 0 && !FasciaPrezzo.QUALSIASI.equals(prezzoMax))
+        int livelloMin = livelloPrezzo(prezzoMin);
+        int livelloMax = livelloPrezzo(prezzoMax);
+        if (livelloMin < 0 || livelloMax < 0
                 || (livelloMin > 0 && livelloMax > 0 && livelloMin > livelloMax)) {
             throw new IllegalArgumentException("Intervallo di fasce di prezzo non valido.");
         }
@@ -85,5 +83,26 @@ public record RicercaRistorantiPaginaDTO(
                 || !Double.isFinite(raggioKm) || raggioKm <= 0 || raggioKm > 500) {
             throw new IllegalArgumentException("Coordinate o raggio geografico non validi.");
         }
+    }
+
+    private static int livelloPrezzo(String fascia) {
+        if (fascia == null) {
+            return 0;
+        }
+        String valore = fascia.trim();
+        if ("*".equals(valore)) {
+            return fascia.equals("*") ? 0 : -1;
+        }
+        int simbolo = -1;
+        int quantita = 0;
+        for (int codePoint : valore.codePoints().toArray()) {
+            if (Character.getType(codePoint) != Character.CURRENCY_SYMBOL
+                    || (simbolo != -1 && simbolo != codePoint)) {
+                return -1;
+            }
+            simbolo = codePoint;
+            quantita++;
+        }
+        return quantita >= 1 && quantita <= 4 ? quantita : -1;
     }
 }

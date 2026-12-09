@@ -23,7 +23,7 @@ import org.uninsubria.theknife.common.exceptions.DatiMancantiException;
 import org.uninsubria.theknife.common.exceptions.OperazioneNonConsentitaException;
 import org.uninsubria.theknife.common.exceptions.RistoranteNonTrovatoException;
 import org.uninsubria.theknife.common.exceptions.SistemaIndisponibileException;
-import org.uninsubria.theknife.common.util.FasciaPrezzo;
+import org.uninsubria.theknife.client.util.FasciaPrezzo;
 
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -582,6 +582,7 @@ public class FormRistoranteController implements BackHandler {
             String descrizione = testoFacoltativo(txtDescrizione.getText());
             boolean consegna = chkDelivery.isSelected();
             boolean prenotazioneOnline = chkBookingOnline.isSelected();
+            impostaFascePrezzo(FasciaPrezzo.simboloFasce(luogoSelezionato.codiceNazione()));
             String fasciaPrezzo = comboFasciaPrezzo.getValue();
             double latitudine = luogoSelezionato.latitudine();
             double longitudine = luogoSelezionato.longitudine();

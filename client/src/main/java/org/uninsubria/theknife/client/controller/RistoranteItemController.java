@@ -13,7 +13,7 @@ import org.uninsubria.theknife.client.util.CuisineTags;
 import org.uninsubria.theknife.client.util.RistoranteSelezionato;
 import org.uninsubria.theknife.client.util.SceneManager;
 import org.uninsubria.theknife.common.dto.RistoranteDTO;
-import org.uninsubria.theknife.common.util.FasciaPrezzo;
+import org.uninsubria.theknife.client.util.FasciaPrezzo;
 
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;

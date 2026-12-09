@@ -16,12 +16,13 @@ import org.uninsubria.theknife.client.util.ServerConnection;
 import org.uninsubria.theknife.client.util.SceneManager;
 import org.uninsubria.theknife.client.util.components.CuisineSelector;
 import org.uninsubria.theknife.common.exceptions.SistemaIndisponibileException;
-import org.uninsubria.theknife.common.util.FasciaPrezzo;
-import org.uninsubria.theknife.common.util.FasciaPrezzo.ConfiniPrezzo;
+import org.uninsubria.theknife.client.util.FasciaPrezzo;
+import org.uninsubria.theknife.client.util.FasciaPrezzo.ConfiniPrezzo;
 
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Controller JavaFX della schermata di ricerca avanzata dei ristoranti.
@@ -177,11 +178,19 @@ public class RicercaAvanzataController {
     // ──────────────────────────────────────────────
 
     private void aggiornaSimboloValuta(String codiceNazione) {
-        simboloValuta = FasciaPrezzo.simboloFasce(codiceNazione);
-        confini = FasciaPrezzo.confiniPerSimbolo(simboloValuta);
+        String nuovoSimbolo = FasciaPrezzo.simboloFasce(codiceNazione);
+        ConfiniPrezzo nuoviConfini = FasciaPrezzo.confiniPerNazione(codiceNazione);
+        boolean valutaCambiata = !Objects.equals(simboloValuta, nuovoSimbolo)
+                || !Objects.equals(confini, nuoviConfini);
+        simboloValuta = nuovoSimbolo;
+        confini = nuoviConfini;
         aggiornaRangeSliderReale();
-        aggiornaEtichetteFascia();
-        aggiornaEtichettePrezzoReale();
+        if (valutaCambiata) {
+            sincronizzaSuSliderReale();
+        } else {
+            aggiornaEtichetteFascia();
+            aggiornaEtichettePrezzoReale();
+        }
     }
 
     private void aggiornaRangeSliderReale() {
@@ -270,6 +279,7 @@ public class RicercaAvanzataController {
     }
 
     private void avviaRicerca(ActionEvent evento, GeocodingService.Luogo luogo) {
+        aggiornaSimboloValuta(luogo.codiceNazione());
         int prezzoMinimo = (int) Math.round(rangeSliderPrezzo.getLowValue());
         int prezzoMassimo = (int) Math.round(rangeSliderPrezzo.getHighValue());
         String fasciaMinima = prezzoMinimo == FASCIA_MINIMA && prezzoMassimo == FASCIA_MASSIMA
