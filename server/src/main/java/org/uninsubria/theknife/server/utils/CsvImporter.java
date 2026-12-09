@@ -50,9 +50,13 @@ public class CsvImporter {
             "czech republic", "Czechia");
 
     /**
-     * Importa il dataset se non sono già presenti ristoranti e, in caso contrario,
-     * aggiorna i dati di contatto e la distribuzione dei servizi
-     * per i ristoranti del dataset.
+     * Importa il dataset se non sono già presenti ristoranti provenienti dal
+     * dataset Michelin e, in caso contrario, aggiorna i dati di contatto e la
+     * distribuzione dei servizi per i ristoranti del dataset.
+     *
+     * <p>Il controllo di presenza considera solo i ristoranti del dataset (con
+     * gestore {@code dataset.manager.*@example.invalid}) e ignora eventuali
+     * ristoranti di prova inseriti dalle migrazioni Flyway.
      *
      * @throws IllegalStateException se il file CSV non è disponibile o se
      *         l'importazione o l'aggiornamento dei dati fallisce
@@ -108,7 +112,17 @@ public class CsvImporter {
     }
 
     private static boolean datiGiaPresenti() {
-        String sql = "SELECT EXISTS (SELECT 1 FROM RistorantiTheKnife)";
+        // Il controllo è volutamente limitato ai ristoranti del dataset (gestore
+        // "dataset.manager.*@example.invalid"): i ristoranti di prova inseriti dalle
+        // migrazioni Flyway (es. V2__seed_dati.sql) non devono impedire l'importazione.
+        String sql = """
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM RistorantiTheKnife r
+                    JOIN Utenti u ON u.id_utente = r.id_gestore
+                    WHERE u.email LIKE 'dataset.manager.%@example.invalid'
+                )
+                """;
         try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
