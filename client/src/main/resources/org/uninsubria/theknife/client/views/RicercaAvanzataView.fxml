@@ -95,7 +95,7 @@
                                     </VBox>
                                     <VBox spacing="6" HBox.hgrow="ALWAYS">
                                         <Label text="Prezzo massimo" styleClass="field-label"/>
-                                        <Label fx:id="lblPrezzoRealeMax" text="120 €" styleClass="field-hint"/>
+                                        <Label fx:id="lblPrezzoRealeMax" text="120+ €" styleClass="field-hint"/>
                                     </VBox>
                                 </HBox>
                             </VBox>
@@ -107,14 +107,14 @@
                             <VBox spacing="6" styleClass="field-group">
                                 <Label text="Fascia di prezzo" styleClass="field-label"/>
                                 <RangeSlider fx:id="rangeSliderPrezzo"
-                                             min="1" max="4"
-                                             lowValue="1" highValue="4"
-                                             blockIncrement="1"
-                                             majorTickUnit="1"
-                                             minorTickCount="0"
-                                             snapToTicks="true"
+                                             min="0" max="120"
+                                             lowValue="0" highValue="120"
+                                             blockIncrement="3"
+                                             majorTickUnit="30"
+                                             minorTickCount="4"
+                                             snapToTicks="false"
                                              showTickLabels="false"
-                                             showTickMarks="true"
+                                             showTickMarks="false"
                                              styleClass="price-range-slider"/>
                                 <HBox spacing="16">
                                     <VBox spacing="6" HBox.hgrow="ALWAYS">

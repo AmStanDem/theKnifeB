@@ -30,8 +30,9 @@ import java.util.Objects;
  * Gestisce la selezione della località, delle tipologie di cucina, della
  * fascia di prezzo (simbolica e reale), della valutazione minima e dei
  * servizi richiesti.
- * I due cursori del prezzo sono accoppiati: lo slider simbolico (1-4 fasce)
- * guida quello reale, e viceversa.
+ * I due cursori del prezzo condividono la stessa scala monetaria e restano
+ * sincronizzati; le etichette simboliche mostrano la fascia corrispondente
+ * agli importi selezionati.
  * </p>
  */
 public class RicercaAvanzataController {
@@ -40,6 +41,8 @@ public class RicercaAvanzataController {
     private static final int FASCIA_MASSIMA = 4;
     private String simboloValuta = "€";
     private ConfiniPrezzo confini = FasciaPrezzo.confiniPerSimbolo("€");
+    private int livelloPrezzoMinimo = FASCIA_MINIMA;
+    private int livelloPrezzoMassimo = FASCIA_MASSIMA;
     private boolean aggiornamentoInCorso;
 
     @FXML
@@ -89,40 +92,17 @@ public class RicercaAvanzataController {
 
         caricaTipologieCucina();
 
-        // ── Slider simbolico (fasce 1-4) ──
-        rangeSliderPrezzo.lowValueProperty().addListener((obs, oldVal, newVal) -> {
-            if (aggiornamentoInCorso) return;
-            double valore = Math.max(FASCIA_MINIMA,
-                    Math.min(Math.round(newVal.doubleValue()), rangeSliderPrezzo.getHighValue()));
-            if (valore != newVal.doubleValue()) {
-                rangeSliderPrezzo.setLowValue(valore);
-                return;
-            }
-            sincronizzaSuSliderReale();
-        });
-        rangeSliderPrezzo.highValueProperty().addListener((obs, oldVal, newVal) -> {
-            if (aggiornamentoInCorso) return;
-            double valore = Math.min(FASCIA_MASSIMA,
-                    Math.max(Math.round(newVal.doubleValue()), rangeSliderPrezzo.getLowValue()));
-            if (valore != newVal.doubleValue()) {
-                rangeSliderPrezzo.setHighValue(valore);
-                return;
-            }
-            sincronizzaSuSliderReale();
-        });
-
-        // ── Slider prezzo reale ──
-        rangeSliderPrezzoReale.lowValueProperty().addListener((obs, oldVal, newVal) -> {
-            if (aggiornamentoInCorso) return;
-            sincronizzaSuSliderSimbolico();
-        });
-        rangeSliderPrezzoReale.highValueProperty().addListener((obs, oldVal, newVal) -> {
-            if (aggiornamentoInCorso) return;
-            sincronizzaSuSliderSimbolico();
-        });
+        rangeSliderPrezzo.lowValueProperty().addListener((obs, oldVal, newVal) ->
+                sincronizzaFascia(true, newVal.doubleValue()));
+        rangeSliderPrezzo.highValueProperty().addListener((obs, oldVal, newVal) ->
+                sincronizzaFascia(false, newVal.doubleValue()));
+        rangeSliderPrezzoReale.lowValueProperty().addListener((obs, oldVal, newVal) ->
+                sincronizzaFascia(true, newVal.doubleValue()));
+        rangeSliderPrezzoReale.highValueProperty().addListener((obs, oldVal, newVal) ->
+                sincronizzaFascia(false, newVal.doubleValue()));
 
         aggiornaRangeSliderReale();
-        aggiornaEtichetteFascia();
+        aggiornaSliderDaFasce();
         aggiornaEtichettaRating();
     }
 
@@ -130,47 +110,47 @@ public class RicercaAvanzataController {
     //  Accoppiamento tra i due slider
     // ──────────────────────────────────────────────
 
-    /**
-     * Allinea lo slider reale ai valori dello slider simbolico.
-     */
-    private void sincronizzaSuSliderReale() {
+    private void sincronizzaFascia(boolean limiteMinimo, double prezzoRichiesto) {
         if (aggiornamentoInCorso) return;
-        aggiornamentoInCorso = true;
-        try {
-            int livelloMin = (int) Math.round(rangeSliderPrezzo.getLowValue());
-            int livelloMax = (int) Math.round(rangeSliderPrezzo.getHighValue());
-            double[] intMin = confini.intervallo(livelloMin);
-            double[] intMax = confini.intervallo(livelloMax);
-            rangeSliderPrezzoReale.setLowValue(intMin[0]);
-            rangeSliderPrezzoReale.setHighValue(intMax[1]);
-            aggiornaEtichetteFascia();
-            aggiornaEtichettePrezzoReale();
-        } finally {
-            aggiornamentoInCorso = false;
+
+        int livelloSelezionato = livelloDaLimite(prezzoRichiesto, limiteMinimo);
+        if (limiteMinimo) {
+            livelloPrezzoMinimo = Math.min(livelloSelezionato, livelloPrezzoMassimo);
+        } else {
+            livelloPrezzoMassimo = Math.max(livelloSelezionato, livelloPrezzoMinimo);
         }
+        aggiornaSliderDaFasce();
     }
 
-    /**
-     * Allinea lo slider simbolico al valore dello slider reale.
-     */
-    private void sincronizzaSuSliderSimbolico() {
-        if (aggiornamentoInCorso) return;
+    private int livelloDaLimite(double prezzo, boolean limiteMinimo) {
+        int livelloPiuVicino = FASCIA_MINIMA;
+        double distanzaMinima = Double.POSITIVE_INFINITY;
+        for (int livello = FASCIA_MINIMA; livello <= FASCIA_MASSIMA; livello++) {
+            double[] intervallo = confini.intervallo(livello);
+            double limite = limiteMinimo ? intervallo[0] : intervallo[1];
+            double distanza = Math.abs(prezzo - limite);
+            if (distanza < distanzaMinima) {
+                distanzaMinima = distanza;
+                livelloPiuVicino = livello;
+            }
+        }
+        return livelloPiuVicino;
+    }
+
+    private void aggiornaSliderDaFasce() {
+        double prezzoMinimo = confini.intervallo(livelloPrezzoMinimo)[0];
+        double prezzoMassimo = confini.intervallo(livelloPrezzoMassimo)[1];
         aggiornamentoInCorso = true;
         try {
-            double prezzoMin = rangeSliderPrezzoReale.getLowValue();
-            double prezzoMax = rangeSliderPrezzoReale.getHighValue();
-            int livelloMin = confini.livelloDaPrezzo(prezzoMin);
-            int livelloMax = confini.livelloDaPrezzo(prezzoMax);
-            if (livelloMin > livelloMax) {
-                livelloMax = livelloMin;
-            }
-            rangeSliderPrezzo.setLowValue(livelloMin);
-            rangeSliderPrezzo.setHighValue(livelloMax);
-            aggiornaEtichetteFascia();
-            aggiornaEtichettePrezzoReale();
+            rangeSliderPrezzo.setLowValue(prezzoMinimo);
+            rangeSliderPrezzo.setHighValue(prezzoMassimo);
+            rangeSliderPrezzoReale.setLowValue(prezzoMinimo);
+            rangeSliderPrezzoReale.setHighValue(prezzoMassimo);
         } finally {
             aggiornamentoInCorso = false;
         }
+        aggiornaEtichetteFascia();
+        aggiornaEtichettePrezzoReale();
     }
 
     // ──────────────────────────────────────────────
@@ -182,21 +162,34 @@ public class RicercaAvanzataController {
         ConfiniPrezzo nuoviConfini = FasciaPrezzo.confiniPerNazione(codiceNazione);
         boolean valutaCambiata = !Objects.equals(simboloValuta, nuovoSimbolo)
                 || !Objects.equals(confini, nuoviConfini);
+        if (!valutaCambiata) {
+            aggiornaEtichetteFascia();
+            aggiornaEtichettePrezzoReale();
+            return;
+        }
+
         simboloValuta = nuovoSimbolo;
         confini = nuoviConfini;
         aggiornaRangeSliderReale();
-        if (valutaCambiata) {
-            sincronizzaSuSliderReale();
-        } else {
-            aggiornaEtichetteFascia();
-            aggiornaEtichettePrezzoReale();
-        }
+        aggiornaSliderDaFasce();
     }
 
     private void aggiornaRangeSliderReale() {
-        rangeSliderPrezzoReale.setMin(0);
-        rangeSliderPrezzoReale.setMax(confini.massimo());
-        rangeSliderPrezzoReale.setBlockIncrement(Math.max(1, confini.massimo() / 40));
+        boolean aggiornamentoPrecedente = aggiornamentoInCorso;
+        aggiornamentoInCorso = true;
+        try {
+            double massimo = confini.massimo();
+            double blockIncrement = Math.max(1, massimo / 40);
+            double majorTickUnit = Math.max(1, massimo / 4);
+            for (RangeSlider slider : List.of(rangeSliderPrezzo, rangeSliderPrezzoReale)) {
+                slider.setMin(0);
+                slider.setMax(massimo);
+                slider.setBlockIncrement(blockIncrement);
+                slider.setMajorTickUnit(majorTickUnit);
+            }
+        } finally {
+            aggiornamentoInCorso = aggiornamentoPrecedente;
+        }
     }
 
     // ──────────────────────────────────────────────
@@ -204,24 +197,28 @@ public class RicercaAvanzataController {
     // ──────────────────────────────────────────────
 
     private void aggiornaEtichetteFascia() {
-        int minimo = (int) Math.round(rangeSliderPrezzo.getLowValue());
-        int massimo = (int) Math.round(rangeSliderPrezzo.getHighValue());
-        lblFasciaPrezzoMin.setText(FasciaPrezzo.etichettaFascia(simboloValuta, minimo));
-        lblFasciaPrezzoMax.setText(FasciaPrezzo.etichettaFascia(simboloValuta, massimo));
+        lblFasciaPrezzoMin.setText(
+                FasciaPrezzo.etichettaFascia(simboloValuta, livelloPrezzoMinimo));
+        lblFasciaPrezzoMax.setText(
+                FasciaPrezzo.etichettaFascia(simboloValuta, livelloPrezzoMassimo));
     }
 
     private void aggiornaEtichettePrezzoReale() {
-        double min = rangeSliderPrezzoReale.getLowValue();
-        double max = rangeSliderPrezzoReale.getHighValue();
-        lblPrezzoRealeMin.setText(formattaValore(min, simboloValuta));
-        lblPrezzoRealeMax.setText(formattaValore(max, simboloValuta));
+        double min = confini.intervallo(livelloPrezzoMinimo)[0];
+        double max = confini.intervallo(livelloPrezzoMassimo)[1];
+        lblPrezzoRealeMin.setText(formattaValore(min, simboloValuta, false));
+        lblPrezzoRealeMax.setText(formattaValore(
+                max, simboloValuta, livelloPrezzoMassimo == FASCIA_MASSIMA));
     }
 
-    private String formattaValore(double valore, String simbolo) {
-        if (valore == (long) valore) {
-            return String.format("%,d %s", (long) valore, simbolo);
+    private String formattaValore(double valore, String simbolo, boolean massimo) {
+        String formattato = valore == (long) valore
+                ? String.format("%,d", (long) valore)
+                : String.format("%,.0f", valore);
+        if (massimo && valore >= confini.massimo()) {
+            formattato += "+";
         }
-        return String.format("%,.0f %s", valore, simbolo);
+        return formattato + " " + simbolo;
     }
 
     // ──────────────────────────────────────────────
@@ -280,8 +277,8 @@ public class RicercaAvanzataController {
 
     private void avviaRicerca(ActionEvent evento, GeocodingService.Luogo luogo) {
         aggiornaSimboloValuta(luogo.codiceNazione());
-        int prezzoMinimo = (int) Math.round(rangeSliderPrezzo.getLowValue());
-        int prezzoMassimo = (int) Math.round(rangeSliderPrezzo.getHighValue());
+        int prezzoMinimo = livelloPrezzoMinimo;
+        int prezzoMassimo = livelloPrezzoMassimo;
         String fasciaMinima = prezzoMinimo == FASCIA_MINIMA && prezzoMassimo == FASCIA_MASSIMA
                 ? FasciaPrezzo.QUALSIASI : FasciaPrezzo.simboli(simboloValuta, prezzoMinimo);
         String fasciaMassima = prezzoMinimo == FASCIA_MINIMA && prezzoMassimo == FASCIA_MASSIMA
@@ -308,12 +305,12 @@ public class RicercaAvanzataController {
     private void reimpostaFiltri() {
         txtLocalita.setText("");
         cuisineSelector.svuotaSelezione();
-        rangeSliderPrezzo.setLowValue(FASCIA_MINIMA);
-        rangeSliderPrezzo.setHighValue(FASCIA_MASSIMA);
         simboloValuta = "€";
         confini = FasciaPrezzo.confiniPerSimbolo("€");
         aggiornaRangeSliderReale();
-        sincronizzaSuSliderReale();
+        livelloPrezzoMinimo = FASCIA_MINIMA;
+        livelloPrezzoMassimo = FASCIA_MASSIMA;
+        aggiornaSliderDaFasce();
         aggiornaEtichetteFascia();
         aggiornaEtichettePrezzoReale();
         ratingStelleMinime.impostaValutazione(0);
