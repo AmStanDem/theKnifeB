@@ -81,8 +81,6 @@ public class ScriviRecensioneController {
     public void initialize() {
         recensioneDaRispondere = RecensioneDaRispondere.get();
         if (recensioneDaRispondere != null && !SessioneUtente.eGestore()) {
-            // Stato residuo di una risposta abbandonata con il pulsante "indietro":
-            // un utente non gestore deve sempre aprire la modalità recensione.
             RecensioneDaRispondere.pulisci();
             recensioneDaRispondere = null;
         }
@@ -219,8 +217,6 @@ public class ScriviRecensioneController {
                 );
                 mostraMessaggio(Alert.AlertType.INFORMATION, "Recensione inviata",
                         "La tua recensione è stata pubblicata.");
-                // La scrittura della recensione è riservata al cliente: il
-                // pulsante "Torna ai miei ristoranti" non deve comparire.
                 RistoranteSelezionato.impostaRitornoAiMieiRistoranti(false);
                 SceneManager.sostituisciScenaCorrente(
                         actionEvent,
@@ -334,8 +330,6 @@ public class ScriviRecensioneController {
                 ? "/org/uninsubria/theknife/client/views/Ristorante.fxml"
                 : "/org/uninsubria/theknife/client/views/MieRecensioni.fxml";
         if ("/org/uninsubria/theknife/client/views/Ristorante.fxml".equals(destinazione)) {
-            // La modifica della recensione è un'operazione del cliente: nessun
-            // ritorno alla lista dei ristoranti gestiti.
             RistoranteSelezionato.impostaRitornoAiMieiRistoranti(false);
         }
         SceneManager.sostituisciScenaCorrente(actionEvent, destinazione);

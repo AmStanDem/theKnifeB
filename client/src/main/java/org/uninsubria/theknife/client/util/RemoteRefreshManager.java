@@ -227,7 +227,6 @@ public final class RemoteRefreshManager {
         try {
             UnicastRemoteObject.unexportObject((java.rmi.Remote) osservatore, true);
         } catch (java.rmi.NoSuchObjectException ignored) {
-            // The callback may already have been unexported during JVM arresta.
         }
     }
 }

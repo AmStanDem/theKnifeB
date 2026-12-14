@@ -47,7 +47,6 @@ public class ProfiloController implements BackHandler {
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
-    // ===================== SEZIONE PROFILO =====================
     @FXML
     private VBox sezioneProfilo;
 
@@ -84,7 +83,6 @@ public class ProfiloController implements BackHandler {
     @FXML
     private Button btnModificaCredenziali;
 
-    // ===================== SEZIONE MODIFICA =====================
     @FXML
     private VBox sezioneModifica;
 
@@ -124,8 +122,6 @@ public class ProfiloController implements BackHandler {
     @FXML
     private StackPane contenitoreCentrale;
 
-    // ===================== NAVIGAZIONE VISTE =====================
-
     /**
      * Mostra la sezione profilo e nasconde quella di modifica.
      */
@@ -136,7 +132,6 @@ public class ProfiloController implements BackHandler {
         sezioneModifica.setVisible(false);
         sezioneModifica.setManaged(false);
 
-        // Ripristina lo sfondo chiaro del profilo
         contenitoreCentrale.getStyleClass().remove("edit-background");
         if (!contenitoreCentrale.getStyleClass().contains("profile-background")) {
             contenitoreCentrale.getStyleClass().add("profile-background");
@@ -160,7 +155,6 @@ public class ProfiloController implements BackHandler {
         sezioneModifica.setVisible(true);
         sezioneModifica.setManaged(true);
 
-        // Imposta lo sfondo verde su tutta l'area centrale
         contenitoreCentrale.getStyleClass().remove("profile-background");
         if (!contenitoreCentrale.getStyleClass().contains("edit-background")) {
             contenitoreCentrale.getStyleClass().add("edit-background");
@@ -208,8 +202,6 @@ public class ProfiloController implements BackHandler {
         return false;
     }
 
-    // ===================== INIZIALIZZAZIONE =====================
-
     /**
      * Inizializza la vista del profilo.
      * <p>
@@ -228,41 +220,32 @@ public class ProfiloController implements BackHandler {
             return;
         }
 
-        // Dati comuni
         lblNome.setText(utente.nome());
         lblCognome.setText(utente.cognome());
         lblEmail.setText(utente.email());
-
-        // =========================
-        // CLIENTE
-        // =========================
 
         if (utente.ruolo() == RuoloUtente.CLIENTE) {
 
             lblRuolo.setText("Cliente");
 
-            // Data di nascita
             if (utente.dataNascita() != null) {
                 lblData.setText(DATE_FORMAT.format(utente.dataNascita()));
             } else {
                 lblData.setText("-");
             }
 
-            // Domicilio
             if (utente.domicilio() != null) {
                 lblDomicilio.setText(utente.domicilio());
             } else {
                 lblDomicilio.setText("-");
             }
 
-            // Mostra data e domicilio
             lblData.getParent().setVisible(true);
             lblData.getParent().setManaged(true);
 
             lblDomicilio.getParent().setVisible(true);
             lblDomicilio.getParent().setManaged(true);
 
-            // Mostra pulsanti cliente
             btnPreferiti.setVisible(true);
             btnPreferiti.setManaged(true);
 
@@ -271,7 +254,6 @@ public class ProfiloController implements BackHandler {
             btnModificaCredenziali.setVisible(true);
             btnModificaCredenziali.setManaged(true);
 
-            // Nasconde pulsanti ristoratore
             btnRistoranti.setVisible(false);
             btnRistoranti.setManaged(false);
 
@@ -279,43 +261,34 @@ public class ProfiloController implements BackHandler {
             btnAggiungi.setManaged(false);
         }
 
-        // =========================
-        // RISTORATORE
-        // =========================
-
         else if (utente.ruolo() == RuoloUtente.GESTORE) {
 
             lblRuolo.setText("Ristoratore");
 
-            // Data di nascita
             if (utente.dataNascita() != null) {
                 lblData.setText(DATE_FORMAT.format(utente.dataNascita()));
             } else {
                 lblData.setText("-");
             }
 
-            // Domicilio
             if (utente.domicilio() != null) {
                 lblDomicilio.setText(utente.domicilio());
             } else {
                 lblDomicilio.setText("-");
             }
 
-            // Mostra data e domicilio
             lblData.getParent().setVisible(true);
             lblData.getParent().setManaged(true);
 
             lblDomicilio.getParent().setVisible(true);
             lblDomicilio.getParent().setManaged(true);
 
-            // Nasconde pulsanti cliente
             btnPreferiti.setVisible(false);
             btnPreferiti.setManaged(false);
 
             btnRecensioni.setVisible(false);
             btnRecensioni.setManaged(false);
 
-            // Mostra pulsanti ristoratore
             btnRistoranti.setVisible(true);
             btnRistoranti.setManaged(true);
 
@@ -326,8 +299,6 @@ public class ProfiloController implements BackHandler {
             btnModificaCredenziali.setManaged(true);
         }
     }
-
-    // ===================== PROFILO: PULSANTI NAVIGAZIONE =====================
 
     /**
      * Gestisce il click sul pulsante dei ristoranti preferiti.
@@ -398,8 +369,6 @@ public class ProfiloController implements BackHandler {
                 "/org/uninsubria/theknife/client/views/MainLayout.fxml"
         );
     }
-
-    // ===================== MODIFICA: PULSANTI =====================
 
     /**
      * Annulla la modifica e torna alla sezione profilo.

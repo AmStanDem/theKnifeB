@@ -162,8 +162,6 @@ public class ListaRistorantiController {
             ripristinaRicerca(istantanea);
         }
 
-        // Non attiviamo la ricerca automatica durante la digitazione:
-        // l'utente deve premere il pulsante di ricerca o premere Invio.
         if (istantanea == null) {
             caricaDatiDalServer();
         }
@@ -471,7 +469,6 @@ public class ListaRistorantiController {
      */
     @FXML
     private void filtriCambiati() {
-        //caricaPagina(true);
     }
 
     /**

@@ -60,10 +60,6 @@ public class MieRecensioniController {
     private final ObservableList<RecensioneDTO> recensioniComplete =
             FXCollections.observableArrayList();
 
-    // =========================================================
-    // NAVIGAZIONE
-    // =========================================================
-
     /**
      * Apre l'area personale dell'utente.
      *
@@ -73,9 +69,6 @@ public class MieRecensioniController {
     private void onAreaPersonaleClick(MouseEvent evento) {
         SceneManager.cambiaScena(evento, "/org/uninsubria/theknife/client/views/ProfiloView.fxml");
     }
-    // =========================================================
-    // INIZIALIZZAZIONE
-    // =========================================================
 
     /**
      * Inizializza la vista caricando le recensioni dell'utente.
@@ -126,10 +119,6 @@ public class MieRecensioniController {
             recensioniComplete.clear();
         }
     }
-
-    // =========================================================
-    // RICERCA E LISTA
-    // =========================================================
 
     /**
      * Ricrea la lista grafica delle recensioni fornite.

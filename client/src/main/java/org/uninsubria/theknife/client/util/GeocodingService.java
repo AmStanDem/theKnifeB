@@ -118,7 +118,6 @@ public final class GeocodingService {
                             Double.parseDouble(lat), Double.parseDouble(lon)));
                 }
             } catch (IllegalArgumentException ignored) {
-                // Skip malformed entries returned by the external geocoder.
             }
         }
         return List.copyOf(luoghi);

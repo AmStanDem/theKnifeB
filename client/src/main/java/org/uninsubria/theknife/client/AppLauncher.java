@@ -10,7 +10,6 @@ package org.uninsubria.theknife.client;
  */
 public class AppLauncher {
     public static void main(String[] args) {
-        // Delega l'avvio al vero client JavaFX
         MainClient.main(args);
     }
 }

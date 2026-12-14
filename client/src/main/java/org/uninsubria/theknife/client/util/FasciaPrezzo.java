@@ -16,10 +16,6 @@ public final class FasciaPrezzo {
     private FasciaPrezzo() {
     }
 
-    // ──────────────────────────────────────────────
-    //  Normalizzazione e livello
-    // ──────────────────────────────────────────────
-
     public static String normalizza(String fascia) {
         if (fascia == null || fascia.isBlank()) {
             return null;
@@ -58,12 +54,10 @@ public final class FasciaPrezzo {
         if (simbolo == null || livello < 1 || livello > 4) {
             return FALLBACK_SIMBOLO.repeat(Math.clamp(livello, 1, 4));
         }
-        // Simbolo singolo di valuta (€, $, £…) — ripetizione classica
         if (simbolo.codePointCount(0, simbolo.length()) == 1
                 && Character.getType(simbolo.codePointAt(0)) == Character.CURRENCY_SYMBOL) {
             return simbolo.repeat(livello);
         }
-        // Codice ISO o altra stringa — suffisso numerico
         return simbolo + "×" + livello;
     }
 
@@ -114,7 +108,6 @@ public final class FasciaPrezzo {
                 case "MXN" -> "MX$";
                 case "ZAR" -> "R";
                 case "PHP" -> "₱";
-                // Valuta sconosciuta: usa il codice ISO (es. "NGN", "EGP", "MAD")
                 default -> codice;
             };
         } catch (IllegalArgumentException e) {
@@ -215,10 +208,6 @@ public final class FasciaPrezzo {
             return FALLBACK_SIMBOLO;
         }
     }
-
-    // ──────────────────────────────────────────────
-    //  Confini di prezzo per valuta / nazione
-    // ──────────────────────────────────────────────
 
     /**
      * Limiti superiori (esclusi) di ciascuna fascia per una valuta.
@@ -351,10 +340,6 @@ public final class FasciaPrezzo {
         }
         return valore + " × " + livello;
     }
-
-    // ──────────────────────────────────────────────
-    //  Formattazione per la UI
-    // ──────────────────────────────────────────────
 
     /**
      * Restituisce una descrizione leggibile del prezzo: fascia + intervallo.

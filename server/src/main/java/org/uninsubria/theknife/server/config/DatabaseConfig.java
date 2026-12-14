@@ -129,12 +129,10 @@ public class DatabaseConfig {
         try {
             Flyway flyway = Flyway.configure()
                     .dataSource(url, username, password)
-                    // Flyway legge le migrazioni dal classpath del modulo server.
                     .locations("classpath:db/migration")
-                    .baselineOnMigrate(true) // Crea la tabella di storico se il DB è già pre-esistente
+                    .baselineOnMigrate(true)
                     .load();
 
-            // Esegue l'aggiornamento
             int migrazioniApplicate = flyway.migrate().migrationsExecuted;
             System.out.println("[DB_INFO] Schema allineato. Migrazioni applicate in questa sessione: " + migrazioniApplicate);
 

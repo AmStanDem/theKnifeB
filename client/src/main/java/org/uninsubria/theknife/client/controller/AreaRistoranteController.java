@@ -101,10 +101,6 @@ public class AreaRistoranteController {
     @FXML
     private FlowPane cuisineTags;
 
-    // =========================================================
-    // RECENSIONI
-    // =========================================================
-
     @FXML
     private VBox reviewContainer;
 
@@ -152,10 +148,6 @@ public class AreaRistoranteController {
     @FXML
     private HBox ratingDistributionContainer;
 
-    // =========================================================
-    // INIZIALIZZAZIONE
-    // =========================================================
-
     /**
      * Inizializza la vista del ristorante selezionato.
      * <p>
@@ -167,9 +159,6 @@ public class AreaRistoranteController {
     @FXML
     public void initialize() {
 
-        // Il pulsante "Torna ai miei ristoranti" è riservato al gestore che
-        // ha aperto la scheda dalla propria dashboard: non deve mai comparire
-        // per un cliente.
         boolean mostraRitornoMieiRistoranti = SessioneUtente.eGestore()
                 && RistoranteSelezionato.deveTornareAiMieiRistoranti();
         tornaAiMieiRistoranti.setVisible(mostraRitornoMieiRistoranti);
@@ -186,7 +175,6 @@ public class AreaRistoranteController {
         ratingDistributionContainer.setMaxWidth(Double.MAX_VALUE);
         aggiornaDistribuzioneRecensioni(List.of());
 
-        // Recupera il ristorante selezionato nella pagina precedente
         ristorante = RistoranteSelezionato.ottieniRistorante();
 
         if (ristorante != null) {
@@ -217,7 +205,6 @@ public class AreaRistoranteController {
                         }, this::aggiornaStatoPreferito);
             }
         } else {
-            // Nessun ristorante selezionato: la vista resta vuota
         }
         boolean clienteLoggato = SessioneUtente.eCliente();
         aggiornaAzioniRecensione(clienteLoggato);
@@ -232,7 +219,6 @@ public class AreaRistoranteController {
             ristorante = ServerConnection.ottieniServer().visualizzaRistorante(ristorante.idRistorante());
             mostraDatiRistorante();
         } catch (org.uninsubria.theknife.common.exceptions.RistoranteNonTrovatoException e) {
-            // Il ristorante è stato eliminato: torna alla pagina precedente
             mostraMessaggio(Alert.AlertType.WARNING, "Ristorante eliminato",
                     "Il ristorante che stavi visualizzando è stato eliminato.");
             SceneManager.tornaIndietro(
@@ -672,10 +658,6 @@ public class AreaRistoranteController {
     private void mostraMessaggio(Alert.AlertType tipo, String titolo, String messaggio) {
         SceneManager.mostraMessaggio(tipo, titolo, messaggio);
     }
-
-    // =========================================================
-    // SCRIVI RECENSIONE
-    // =========================================================
 
     /**
      * Gestisce l'apertura del modulo per creare una nuova recensione.

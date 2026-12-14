@@ -129,7 +129,6 @@ public class MainServer {
             return;
         }
 
-        // Inizializzazione della persistenza con i parametri inseriti all'avvio.
         try {
             System.out.println("\n[SYSTEM] Tentativo di connessione al database in corso...");
             DatabaseConfig.init(urlDb, utenteDb, passwordDb);
@@ -141,7 +140,6 @@ public class MainServer {
 
         org.uninsubria.theknife.server.utils.CsvImporter.importaSeNecessario();
 
-        // Esposizione dei servizi tramite RMI.
         try {
             TheKnifeServerImpl servizioServer = new TheKnifeServerImpl();
             riferimentoServer.set(servizioServer);
@@ -170,7 +168,6 @@ public class MainServer {
         try {
             UnicastRemoteObject.unexportObject(remoto, true);
         } catch (java.rmi.NoSuchObjectException ignored) {
-            // The object may not have been exported if startup failed partway through.
         }
     }
 
@@ -271,7 +268,6 @@ public class MainServer {
             try {
                 return leggiPortaDatabase(valore);
             } catch (IllegalArgumentException ignored) {
-                // Keep prompting until a valid TCP porta is provided.
             }
             System.out.println("[CONFIG] Porta non valida. Inserisci un valore compreso tra 1 e 65535.");
         }

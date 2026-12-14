@@ -38,7 +38,6 @@ public class UtenteService {
         this.subscriptions = subscriptions;
     }
 
-    // Work Factor di BCrypt: bilanciamento ottimale tra sicurezza e performance
     private static final int BCRYPT_WORK_FACTOR = 12;
     private static final LocalDate DATA_NASCITA_MINIMA = LocalDate.of(1900, 1, 1);
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/uuuu");
@@ -71,14 +70,12 @@ public class UtenteService {
             throw new CredenzialiErrateException();
         }
 
-        // Verifica crittografica sicura tramite BCrypt (confronta password in chiaro e hash salvato)
         boolean passwordCorretta = BCrypt.checkpw(passwordInChiaro, authData.passwordHash());
 
         if (!passwordCorretta) {
             throw new CredenzialiErrateException();
         }
 
-        // Restituisce il DTO pulito, senza mai esporre l'hash o la password
         return authData.utente();
     }
 
@@ -138,7 +135,6 @@ public class UtenteService {
             }
         }
 
-        // Generazione dell'hash sicuro con BCrypt
         String hashSicuro = BCrypt.hashpw(passwordInChiaro, BCrypt.gensalt(BCRYPT_WORK_FACTOR));
 
         boolean successo;

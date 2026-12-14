@@ -166,7 +166,6 @@ public class TheKnifeServerImpl implements ITheKnifeServer, AutoCloseable {
     @Override
     public void rispostaRecensioni(Integer idRecensione, String testoRisposta, Integer idGestore)
             throws RemoteException, OperazioneNonConsentitaException, DatiMancantiException, SistemaIndisponibileException {
-        // Corretta la chiamata aggiungendo l'idGestore come parametro
         recensioneService.aggiungiRisposta(idRecensione, idGestore, testoRisposta);
     }
 

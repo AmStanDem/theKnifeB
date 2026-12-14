@@ -106,10 +106,6 @@ public class RicercaAvanzataController {
         aggiornaEtichettaRating();
     }
 
-    // ──────────────────────────────────────────────
-    //  Accoppiamento tra i due slider
-    // ──────────────────────────────────────────────
-
     private void sincronizzaFascia(boolean limiteMinimo, double prezzoRichiesto) {
         if (aggiornamentoInCorso) return;
 
@@ -153,10 +149,6 @@ public class RicercaAvanzataController {
         aggiornaEtichettePrezzoReale();
     }
 
-    // ──────────────────────────────────────────────
-    //  Valuta e slider reale
-    // ──────────────────────────────────────────────
-
     private void aggiornaSimboloValuta(String codiceNazione) {
         String nuovoSimbolo = FasciaPrezzo.simboloFasce(codiceNazione);
         ConfiniPrezzo nuoviConfini = FasciaPrezzo.confiniPerNazione(codiceNazione);
@@ -192,10 +184,6 @@ public class RicercaAvanzataController {
         }
     }
 
-    // ──────────────────────────────────────────────
-    //  Etichette
-    // ──────────────────────────────────────────────
-
     private void aggiornaEtichetteFascia() {
         lblFasciaPrezzoMin.setText(
                 FasciaPrezzo.etichettaFascia(simboloValuta, livelloPrezzoMinimo));
@@ -220,10 +208,6 @@ public class RicercaAvanzataController {
         }
         return formattato + " " + simbolo;
     }
-
-    // ──────────────────────────────────────────────
-    //  Tipologie cucina
-    // ──────────────────────────────────────────────
 
     private void caricaTipologieCucina() {
         Thread.startVirtualThread(() -> {
@@ -252,10 +236,6 @@ public class RicercaAvanzataController {
                 ? "Nessun minimo"
                 : String.format(java.util.Locale.ITALY, "%.1f+ stelle", rating));
     }
-
-    // ──────────────────────────────────────────────
-    //  Ricerca
-    // ──────────────────────────────────────────────
 
     @FXML
     private void cercaRistorante(ActionEvent evento) {
@@ -297,10 +277,6 @@ public class RicercaAvanzataController {
         SceneManager.cambiaScena(evento, "/org/uninsubria/theknife/client/views/listaRistoranti.fxml");
     }
 
-    // ──────────────────────────────────────────────
-    //  Reimposta
-    // ──────────────────────────────────────────────
-
     @FXML
     private void reimpostaFiltri() {
         txtLocalita.setText("");
@@ -318,10 +294,6 @@ public class RicercaAvanzataController {
         chkDelivery.setSelected(false);
         chkPrenotazione.setSelected(false);
     }
-
-    // ──────────────────────────────────────────────
-    //  Messaggi
-    // ──────────────────────────────────────────────
 
     private void mostraErroreLocalita(String messaggio) {
         Alert avviso = new Alert(Alert.AlertType.WARNING);
