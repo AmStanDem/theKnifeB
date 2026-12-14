@@ -39,7 +39,6 @@ public interface ITheKnifeServer extends Remote {
      */
     void annullaSottoscrizione(UUID idSottoscrizione) throws RemoteException;
 
-    // --- IDENTITÀ ---
     /**
      * Autentica un utente.
      *
@@ -94,7 +93,6 @@ public interface ITheKnifeServer extends Remote {
     LocalDate ottieniDataCorrente()
             throws RemoteException, SistemaIndisponibileException;
 
-    // --- ESPLORAZIONE E CATALOGO ---
     /**
      * Cerca i ristoranti in base ai filtri specificati.
      *
@@ -176,7 +174,6 @@ public interface ITheKnifeServer extends Remote {
     void modificaRistorante(RistoranteDTO ristorante, Integer idGestore)
             throws RemoteException, OperazioneNonConsentitaException, DatiMancantiException, SistemaIndisponibileException;
 
-    // --- RECENSIONI E RISPOSTE ---
     /**
      * Restituisce tutte le recensioni associate a un ristorante.
      *
@@ -284,7 +281,6 @@ public interface ITheKnifeServer extends Remote {
     void rispostaRecensioni(Integer idRecensione, String testoRisposta, Integer idGestore)
             throws RemoteException, OperazioneNonConsentitaException, DatiMancantiException, SistemaIndisponibileException;
 
-    // --- PREFERITI ---
     /**
      * Restituisce i ristoranti preferiti di un utente.
      *

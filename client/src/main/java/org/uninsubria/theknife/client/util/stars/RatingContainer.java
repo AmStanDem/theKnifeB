@@ -23,7 +23,6 @@ public class RatingContainer extends HBox {
         setAlignment(Pos.CENTER);
         setStyle("-fx-background-color: transparent;");
 
-        // Inizializza le stelle interattive sempre attive (true)
         ratingView = new InteractiveRatingView(5, 0.0, true);
 
         getChildren().add(ratingView);
@@ -40,7 +39,6 @@ public class RatingContainer extends HBox {
         setAlignment(Pos.CENTER);
         setStyle("-fx-background-color: transparent;");
 
-        // Lascia l'interattività attiva basandosi su initialLocked invertito
         ratingView = new InteractiveRatingView(5, initialRating, !initialLocked);
 
         getChildren().add(ratingView);
@@ -71,7 +69,6 @@ public class RatingContainer extends HBox {
      * @param rating valutazione da visualizzare, limitata all'intervallo da 0 a 5
      */
     public void impostaValutazione(double rating) {
-        // Imposta il voto senza bloccare l'interattività, così l'utente può sempre modificarlo
         ratingView.impostaValutazione(rating);
         ratingView.impostaInterattivo(true);
     }

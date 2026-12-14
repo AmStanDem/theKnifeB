@@ -160,12 +160,8 @@ public class FormRistoranteController implements BackHandler {
         comboCucine.setDisable(true);
         btnSalva.setDisable(true);
 
-        // Modalità predefinita: creazione, sovrascrivibile con apriModifica.
         apriCreazione();
 
-        // Inizializza la combo fasce con il fallback generico, così
-        // il form non resta mai senza opzioni (es. se l'utente non ha
-        // ancora selezionato una località).
         impostaFascePrezzo(FasciaPrezzo.FALLBACK_SIMBOLO);
 
         caricaTipologieCucina();
@@ -412,14 +408,8 @@ public class FormRistoranteController implements BackHandler {
         txtDescrizione.setText(ristorante.descrizione() != null
                 ? ristorante.descrizione() : "");
 
-        // Ricava il codice nazione dal nome memorizzato, così il campo località
-        // viene ricostruito completo e la valuta corretta resta disponibile
-        // anche per i ristoranti salvati prima con il simbolo di fallback.
         String codiceNazione = FasciaPrezzo.codiceNazioneDaNome(ristorante.nazione());
 
-        // 1. Imposta prima la località: il suo callback aggiorna città, nazione
-        //    e fascia prezzo. L'etichetta deve contenere tutti i componenti
-        //    per non "perdere pezzi" alla riapertura.
         if (ristorante.latitudine() != null && ristorante.longitudine() != null) {
             String etichetta = componiEtichettaLuogo(
                     ristorante.indirizzo(), ristorante.citta(), ristorante.nazione());
@@ -436,9 +426,6 @@ public class FormRistoranteController implements BackHandler {
             txtIndirizzo.setText(ristorante.indirizzo());
         }
 
-        // 2. Riapplica la fascia salvata: gli item della combo vengono
-        //    ricostruiti con il simbolo effettivo (es. €) ricavato dalla
-        //    nazione o dalla fascia stessa, ripristinando il livello scelto.
         String fasciaSalvata = ristorante.fasciaPrezzo();
         String simbolo = codiceNazione != null
                 ? FasciaPrezzo.simboloFasce(codiceNazione)
@@ -464,9 +451,6 @@ public class FormRistoranteController implements BackHandler {
     }
 
     private void impostaFascePrezzo(String simbolo) {
-        // Conserva la fascia (livello) selezionata prima di cambiare valuta,
-        // così passando da un simbolo di fallback alla valuta reale (es. €)
-        // il valore resta coerente invece di rimanere agganciato al vecchio simbolo.
         int livelloCorrente = FasciaPrezzo.livello(comboFasciaPrezzo.getValue());
         comboFasciaPrezzo.getItems().setAll(
                 FasciaPrezzo.simboli(simbolo, 1),
@@ -524,7 +508,6 @@ public class FormRistoranteController implements BackHandler {
             return;
         }
 
-        // 1. Verifica che tutti i campi obbligatori siano compilati.
         if (txtNome.getText().trim().isEmpty()
                 || txtIndirizzo.getText().trim().isEmpty()
                 || comboFasciaPrezzo.getValue() == null) {
@@ -538,7 +521,6 @@ public class FormRistoranteController implements BackHandler {
             return;
         }
 
-        // 2. Verifica che sia presente un gestore autenticato.
         UtenteDTO utente = SessioneUtente.ottieniUtenteCorrente();
 
         if (utente == null || !SessioneUtente.eGestore()) {
@@ -587,7 +569,6 @@ public class FormRistoranteController implements BackHandler {
             double latitudine = luogoSelezionato.latitudine();
             double longitudine = luogoSelezionato.longitudine();
 
-            // 4. Controllo dei valori inseriti.
             if (!Double.isFinite(latitudine)
                     || !Double.isFinite(longitudine)) {
 
@@ -617,7 +598,6 @@ public class FormRistoranteController implements BackHandler {
                 return;
             }
 
-            // 5. Recupero delle tipologie di cucina selezionate.
             List<String> cucineSelezionate = comboCucine.ottieniCucineSelezionate();
 
             if (cucineSelezionate.isEmpty()) {
@@ -651,14 +631,12 @@ public class FormRistoranteController implements BackHandler {
                 return;
             }
 
-            // Normalizzazione del sito web.
             if (sitoWeb != null
                     && !sitoWeb.matches("(?i)^https?://.*")) {
                 sitoWeb = "https://" + sitoWeb;
             }
 
             if (modalitaModifica && ristorante != null) {
-                // MODIFICA: usa l'id e la media stelle del ristorante originale
                 RistoranteDTO aggiornato = new RistoranteDTO(
                         ristorante.idRistorante(),
                         nome,
@@ -685,9 +663,8 @@ public class FormRistoranteController implements BackHandler {
                         "Il ristorante \"" + nome + "\" è stato aggiornato."
                 );
             } else {
-                // CREAZIONE
                 RistoranteDTO ristorante = new RistoranteDTO(
-                        null,               // ID generato dal database
+                        null,
                         nome,
                         indirizzo,
                         citta,
@@ -698,7 +675,7 @@ public class FormRistoranteController implements BackHandler {
                         fasciaPrezzo,
                         consegna,
                         prenotazioneOnline,
-                        null,               // Media stelle iniziale
+                        null,
                         telefonoPulito,
                         sitoWeb,
                         descrizione
@@ -720,8 +697,6 @@ public class FormRistoranteController implements BackHandler {
             tornaAiMieiRistoranti(evento);
 
         } catch (OperazioneNonConsentitaException e) {
-            // Il ristorante è stato eliminato (o non appartiene più al gestore)
-            // da un altro client: non è un problema di rete.
             System.err.println("[RESTAURANT_FORM_ERROR] Ristorante non più modificabile: "
                     + e.getMessage());
             mostraMessaggio(
@@ -839,7 +814,6 @@ public class FormRistoranteController implements BackHandler {
             return true;
 
         } catch (RistoranteNonTrovatoException e) {
-            // Il ristorante è già stato eliminato da un altro client.
             System.err.println("[RESTAURANT_FORM_ERROR] Ristorante non trovato: " + e.getMessage());
             mostraMessaggio(
                     Alert.AlertType.WARNING,
@@ -941,12 +915,10 @@ public class FormRistoranteController implements BackHandler {
 
         String telefonoPulito = telefono.trim();
 
-        // Sono ammessi solo numeri, +, spazi, parentesi e trattini.
         if (!telefonoPulito.matches("^\\+?[0-9\\s()\\-]+$")) {
             return false;
         }
 
-        // Il numero deve contenere da 7 a 15 cifre.
         long numeroCifre = telefonoPulito.chars()
                 .filter(Character::isDigit)
                 .count();
@@ -955,11 +927,9 @@ public class FormRistoranteController implements BackHandler {
             return false;
         }
 
-        // Controllo del prefisso internazionale, se presente.
         if (telefonoPulito.startsWith("+")) {
             String numeroSenzaSimboli = telefonoPulito.replaceAll("[\\s()\\-]", "");
 
-            // Il prefisso deve contenere da 1 a 3 cifre.
             if (!numeroSenzaSimboli.matches("^\\+[1-9][0-9]{0,2}[0-9]{6,14}$")) {
                 return false;
             }
@@ -985,12 +955,10 @@ public class FormRistoranteController implements BackHandler {
 
         String indirizzo = sitoWeb.trim();
 
-        // Non sono ammessi spazi.
         if (indirizzo.contains(" ")) {
             return false;
         }
 
-        // Se manca il protocollo, aggiunge https:// per la verifica.
         if (!indirizzo.matches("(?i)^https?://.*")) {
             indirizzo = "https://" + indirizzo;
         }
@@ -1011,14 +979,12 @@ public class FormRistoranteController implements BackHandler {
                 return false;
             }
 
-            // Il dominio deve avere almeno due componenti.
             String[] parti = host.split("\\.");
 
             if (parti.length < 2) {
                 return false;
             }
 
-            // L'ultima componente deve avere almeno 2 caratteri.
             String estensione = parti[parti.length - 1];
 
             return estensione.matches("[a-zA-Z]{2,}");

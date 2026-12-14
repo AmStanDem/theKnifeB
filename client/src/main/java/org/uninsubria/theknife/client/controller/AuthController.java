@@ -54,23 +54,19 @@ public class AuthController implements BackHandler {
     private static final String EMAIL_REGEX =
             "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$";
 
-    // Vincoli di lunghezza dei campi anagrafici (allineati alla colonna VARCHAR(100) del database).
     private static final int NOME_MIN_LENGTH = 2;
     private static final int NOME_MAX_LENGTH = 100;
     private static final int COGNOME_MIN_LENGTH = 2;
     private static final int COGNOME_MAX_LENGTH = 100;
 
-    // --- Flag di modalità ---
     private boolean modalitaRegistrazione = false;
 
-    // --- Pannelli di alternanza ---
     @FXML
     private javafx.scene.layout.VBox loginFields;
 
     @FXML
     private javafx.scene.layout.VBox registrazioneFields;
 
-    // --- Campi login ---
     @FXML
     private TextField campoEmail;
 
@@ -83,7 +79,6 @@ public class AuthController implements BackHandler {
     @FXML
     private Button signInButton;
 
-    // --- Campi registrazione ---
     @FXML
     private TextField nomeField;
 
@@ -111,7 +106,6 @@ public class AuthController implements BackHandler {
     @FXML
     private Button registratiButton;
 
-    // --- Etichette di errore per singolo campo della registrazione ---
     @FXML
     private Label nomeErrore;
 
@@ -145,7 +139,6 @@ public class AuthController implements BackHandler {
      */
     @FXML
     private void initialize() {
-        // Imposta la modalità iniziale: login visibile, registrazione nascosta
         modalitaRegistrazione = false;
         loginFields.setVisible(true);
         loginFields.setManaged(true);
@@ -260,10 +253,6 @@ public class AuthController implements BackHandler {
         return false;
     }
 
-    // =====================================================================
-    // LOGIN
-    // =====================================================================
-
     /**
      * Gestisce il click sul pulsante "Accedi": invoca il login remoto e,
      * se le credenziali sono corrette, apre la home dell'utente.
@@ -311,10 +300,6 @@ public class AuthController implements BackHandler {
         signInButton.setDisable(false);
     }
 
-    // =====================================================================
-    // REGISTRAZIONE
-    // =====================================================================
-
     /**
      * Valida i dati inseriti e avvia la risoluzione del domicilio.
      * <p>
@@ -340,7 +325,6 @@ public class AuthController implements BackHandler {
         String confermaPassword = confermaPasswordField.getText().trim();
         String dataNascitaTesto = dataNascitaField.getText().trim();
 
-        // Forza il controllo di ogni campo e mostra il relativo messaggio di errore.
         if (!validaCampiRegistrazione(nome, cognome, ruolo, domicilio, email,
                 password, confermaPassword, dataNascitaTesto)) {
             focalizzaPrimoCampoNonValido();
@@ -655,11 +639,9 @@ public class AuthController implements BackHandler {
             UtenteDTO utente = new UtenteDTO(
                     null, nome, cognome, email, dataNascita, luogo.etichetta(), ruoloEnum);
 
-            // Chiamata remota al server
             utente = server.registrazione(utente, password);
             SessioneUtente.accedi(utente);
 
-            // Dopo la registrazione, la schermata di autenticazione non deve restare nello storico.
             SceneManager.pulisciCronologia(SceneManager.ottieniStage(evento));
             Stage finestra = (Stage) ((Node) evento.getSource()).getScene().getWindow();
             SceneManager.pulisciCronologia(finestra);

@@ -23,8 +23,6 @@ public class SistemaIndisponibileException extends TheKnifeException {
      * @param causeLoggataNelServer causa infrastrutturale dell'errore
      */
     public SistemaIndisponibileException(Throwable causeLoggataNelServer) {
-        // La causa viene passata a null verso il supercostruttore per evitare
-        // che il Client tenti di deserializzare eccezioni SQL che non conosce.
         super("Il servizio è temporaneamente non disponibile a causa di un problema tecnico. Riprovare più tardi.");
     }
 }

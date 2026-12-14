@@ -84,7 +84,7 @@ public class CsvImporter {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
                  CSVParser csv = CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).get().parse(reader);
                  Connection conn = DatabaseConfig.getConnection()) {
-                conn.setAutoCommit(false); // Avvio transazione esplicita
+                conn.setAutoCommit(false);
 
                 try {
                     creaTabelleTemporanee(conn);
@@ -111,9 +111,6 @@ public class CsvImporter {
     }
 
     private static boolean datiGiaPresenti() {
-        // Il controllo è volutamente limitato ai ristoranti del dataset (gestore
-        // "dataset.manager.*@example.invalid"): i ristoranti di prova inseriti dalle
-        // migrazioni Flyway (es. V2__seed_dati.sql) non devono impedire l'importazione.
         String sql = """
                 SELECT EXISTS (
                     SELECT 1
@@ -234,7 +231,6 @@ public class CsvImporter {
                         pendingCuisines = 0;
                     }
                 } catch (NumberFormatException e) {
-                    // Skip rows without valid coordinates, matching the previous importer behavior.
                 }
             }
             if (pendingRestaurants > 0) {
@@ -535,7 +531,6 @@ public class CsvImporter {
             try {
                 return new BigDecimal(pulito).toBigIntegerExact().toString();
             } catch (ArithmeticException e) {
-                // Valore non intero: si ripiega sulla sola estrazione delle cifre.
             }
         }
         return pulito.replaceAll("\\D", "");

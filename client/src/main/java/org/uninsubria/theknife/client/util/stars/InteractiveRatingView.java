@@ -32,13 +32,11 @@ public class InteractiveRatingView extends BaseRatingView {
             final int starIndex = i + 1;
             final SVGPath star = stars.get(i);
 
-            // Hover: solo anteprima, NON modifica "rating"
             star.setOnMouseMoved(e -> {
                 if (!eInterattivo()) return;
                 disegnaStelle(valoreIn(star, starIndex, e.getX()));
             });
 
-            // Click sinistro: conferma il voto
             star.setOnMouseClicked(e -> {
                 if (!eInterattivo() || e.getButton() != MouseButton.PRIMARY) return;
                 rating = valoreIn(star, starIndex, e.getX());
@@ -49,7 +47,6 @@ public class InteractiveRatingView extends BaseRatingView {
             });
         }
 
-        // Uscendo dal componente si torna al voto confermato
         setOnMouseExited(e -> disegnaStelle(rating));
 
         aggiornaCursore();

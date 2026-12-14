@@ -38,7 +38,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Stack;
 
-// TODO: sistemare i bordi del testo in hover per x e - . credo sia un problema di ombre che però non sono riuscito a risolvere
 /**
  * Gestisce la navigazione tra le viste JavaFX dell'applicazione.
  * Carica le schermate FXML nel layout principale, conserva lo storico per ciascuno stage
@@ -300,7 +299,6 @@ public class SceneManager {
             if (!visibile) {
                 Platform.runLater(() -> ripristinaSchermoIntero(stage));
             } else {
-                // Windows può uscire dal fullscreen quando un dialogo prende il focus.
                 Platform.runLater(() -> ripristinaSchermoIntero(stage));
             }
         });
@@ -316,13 +314,6 @@ public class SceneManager {
         stage.setFullScreenExitHint("");
         stage.setResizable(false);
 
-        // Quando un dialogo modale (Alert, ecc.) viene mostrato con showAndWait(),
-        // blocca il JavaFX Application Thread impedendo l'esecuzione dei task
-        // accodati con Platform.runLater(). Su alcune piattaforme il focus del
-        // dialogo può far uscire momentaneamente dal fullscreen.
-        // Ascoltando fullScreenProperty intercettiamo subito il cambiamento
-        // e lo ripristiamo prima che Platform.runLater() possa eseguire,
-        // superando il blocco di showAndWait().
         stage.fullScreenProperty().addListener((osservabile, precedente, corrente) -> {
             if (!corrente && stage.isShowing()) {
                 stage.setFullScreen(true);
@@ -460,7 +451,6 @@ public class SceneManager {
 
         if (cronologia != null && !cronologia.isEmpty()) {
             String fxmlPrecedente = cronologia.pop();
-            // Carichiamo la pagina precedente impostando salvaInCronologia a false per non sporcare la pila
             cambiaScenaEOttieniController(stage, fxmlPrecedente, false);
         } else {
             cambiaScenaEOttieniController(stage, FXML_VISTA_HOME, false);

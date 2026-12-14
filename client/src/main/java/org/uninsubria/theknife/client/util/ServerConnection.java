@@ -30,7 +30,6 @@ public final class ServerConnection {
     private static volatile PuntoAccesso puntoAccesso = new PuntoAccesso("localhost", 1099, null);
 
     private ServerConnection() {
-        // classe di utilità, non istanziabile
     }
 
     /**

@@ -136,7 +136,6 @@ public final class DataNascitaInput extends HBox {
                 dataIniziale = dataInserita;
             }
         } catch (DateTimeParseException | NullPointerException ignored) {
-            // Keep the calendar usable when replacing an invalid typed date.
         }
 
         Dialog<LocalDate> dialog = new Dialog<>();

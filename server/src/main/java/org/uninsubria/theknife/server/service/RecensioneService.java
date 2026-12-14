@@ -67,7 +67,6 @@ public class RecensioneService {
 
         List<RecensioneDTO> recensioniReali = ottieniPerRistorante(idRistorante);
 
-        // Trasforma la lista oscurando il campo del nome autore
         return recensioniReali.stream()
                 .map(r -> new RecensioneDTO(
                         r.idRecensione(),

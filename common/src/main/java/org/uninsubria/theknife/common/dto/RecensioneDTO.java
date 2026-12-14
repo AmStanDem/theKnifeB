@@ -24,9 +24,9 @@ public record RecensioneDTO(
         Integer idRecensione,
         Double valutazione,
         String testo,
-        String nomeAutore,         // Denormalizzato dalla tabella Utenti
+        String nomeAutore,
         LocalDateTime dataCreazione,
-        String rispostaGestore,    // Null se il gestore non ha ancora risposto
+        String rispostaGestore,
         Integer idRistorante,
         String nomeRistorante,
         Integer versione

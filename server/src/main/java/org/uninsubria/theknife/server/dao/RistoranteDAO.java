@@ -78,7 +78,6 @@ public class RistoranteDAO {
                     return null;
                 }
 
-                // Inserimento cucine e associazioni
                 if (r.tipologieCucina() != null) {
                     for (String tipo : r.tipologieCucina()) {
                         if (tipo == null || tipo.trim().isEmpty()) continue;
@@ -281,7 +280,6 @@ public class RistoranteDAO {
         List<Object> parametri = new ArrayList<>();
 
         if (filtri != null) {
-            // Ricerca per città o nazione
             if (filtri.locazione() != null && !filtri.locazione().trim().isEmpty()) {
                 sql.append(" AND (LOWER(r.nazione) LIKE LOWER(?) OR LOWER(r.citta) LIKE LOWER(?))");
                 String locPattern = "%" + filtri.locazione().trim() + "%";
@@ -289,7 +287,6 @@ public class RistoranteDAO {
                 parametri.add(locPattern);
             }
 
-            // Ricerca geografica su geography per sfruttare l'indice GiST PostGIS.
             boolean usaCoordinate = filtri.latitudineRiferimento() != null &&
                     filtri.longitudineRiferimento() != null &&
                     filtri.raggioKm() != null;
@@ -302,7 +299,6 @@ public class RistoranteDAO {
                 parametri.add(filtri.raggioKm() * 1000.0);
             }
 
-            // Filtro tipologia cucina
             if (filtri.tipoCucina() != null && !filtri.tipoCucina().trim().isEmpty()) {
                 sql.append(" AND r.id_ristorante IN (" +
                         "SELECT rt_sub.id_ristorante FROM Ristoranti_Tipologie rt_sub " +
@@ -331,7 +327,6 @@ public class RistoranteDAO {
                 parametri.add(filtri.mediaStelleMinima());
             }
 
-            // Ordinamento
             if (usaCoordinate) {
                 sql.append(" ORDER BY ST_Distance(")
                         .append(POSIZIONE_RISTORANTE).append(", ")

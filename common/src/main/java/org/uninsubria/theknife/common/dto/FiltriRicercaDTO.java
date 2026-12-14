@@ -30,7 +30,7 @@ public record FiltriRicercaDTO(
         String tipoCucina,
         String prezzoMin,
         String prezzoMax,
-        Double mediaStelleMinima, // Aggiunto per risolvere l'errore di compilazione nel DAO
+        Double mediaStelleMinima,
         Boolean consegna,
         Boolean prenotazioneOnline
 ) implements Serializable {
