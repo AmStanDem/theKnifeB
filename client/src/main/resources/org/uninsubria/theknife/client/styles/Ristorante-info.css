@@ -35,11 +35,11 @@
 }
 
 .accent:hover {
-    -fx-background-color: #FF0000;
+    -fx-background-color: #0040ff;
 }
 
 .accent:pressed {
-    -fx-background-color: #FF0000;
+    -fx-background-color: #004cff;
 }
 /*------------*/
 .recensione {
@@ -53,11 +53,11 @@
 }
 
 .recensione:hover {
-    -fx-background-color: #FF0000;
+    -fx-background-color: #347D29;
 }
 
 .recensione:pressed {
-    -fx-background-color: #FF0000;
+    -fx-background-color: #2E7025;
 }
 
 /* =========================
